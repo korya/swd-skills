@@ -30,6 +30,9 @@ thread, one reply:
   specific. "Won't fix" with no reasoning is silence wearing a costume.
 - **DEFER.** The acknowledgment, why not this PR, and the proposed ticket's title.
 
+Feedback that arrived as one PR comment has no threads. An `/examine` report is such a
+comment. Answer it with one PR comment that holds the decision table.
+
 Fetch and reply through the forge's CLI. On GitHub, `gh api` reaches review-comment threads
 and `gh pr comment` posts the PR-level summary. Feedback that arrived as pasted text or
 another agent's report is answered in the session report only. Never post to a PR the

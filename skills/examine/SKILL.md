@@ -6,7 +6,8 @@ description: >-
   correctness, completeness, architecture, conventions, security, privacy, testing, reversibility,
   and dependencies, judge whether it is right-sized, and verify every significant finding
   independently. Returns a six-signal report: done well, gaps, issues rated Critical to Low with a
-  separate confidence verdict, questions, suggestions, known limitations. Use when the user says
+  separate confidence verdict, questions, suggestions, known limitations. Posts the report on the
+  PR unless `--no-post` is given. Use when the user says
   "/examine", "examine this PR", "review this PR", "review pr #N", "review my branch", "look over
   my pull request", "check my PR before merge", or asks for a deep code review. Holistic where the
   host's built-in review is defect-first.
@@ -34,9 +35,10 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 - **Trust nothing.** The description, the diff, green tests, and your own candidates are
   claims. They become findings only after step 7.
 - **Judge against the project's rules, not generic practice.** A finding cites its rule.
-- **No side effects.** Read and run anything locally. Experiment in a detached worktree
-  (`git worktree add --detach`) or outside the repo, never in the primary checkout. Never
-  push, comment, trigger CI, or contact anyone unless the user asks during this review.
+- **One visible act: the report on the PR.** Read and run anything locally. Experiment in a
+  detached worktree (`git worktree add --detach`) or outside the repo, never in the primary
+  checkout. Step 9 posts the report. Never push, edit the PR, trigger CI, or contact anyone
+  unless the user asks during this review.
 
 ## Target and mode
 
@@ -46,7 +48,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 - **Range or path:** exactly that. Read pre-change code with `git show <merge-base>:<path>`.
 - Record the branch, `HEAD`, and `git status --porcelain`. The end check compares them.
 
-`/examine [quick|full] <target>`. Default to **full** for migrations, auth, payments,
+`/examine [quick|full] [--no-post] <target>`. Default to **full** for migrations, auth, payments,
 personal data, dependencies, infra, or more than about 15 files. Otherwise use **quick**.
 State the mode and why. Quick runs steps 1 to 5 with axes 5a to 5d and 5i only, then steps
 7 and 9. It skips host reviewers and the Occam pass, lists skipped axes under Not reviewed,
@@ -81,10 +83,12 @@ and synthesis.
    the candidate. Then make one fresh-eyes sweep for what the list missed.
 8. **Synthesize.** Read `../../assets/writing.md` and `references/report.md` now. Assign
    severities and build the report.
-9. **Report locally.** Write the report to a file and run
+9. **Report.** Write the report to a file and run
    `<plugin root>/scripts/prose-lint.py` on it. Fix every finding in the text. If the host
-   has a structured findings tool, call it once with the Issues. The terminal report is the
-   deliverable. Post to the PR only if the user asks.
+   has a structured findings tool, call it once with the Issues. Print the report. When
+   the target is a PR, post the report on it as one comment and give the comment's link.
+   The comment opens with the head commit it reviewed. `--no-post` keeps the report local,
+   and so does a target that is not a PR.
 
 ## Done when
 
