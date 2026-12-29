@@ -20,6 +20,7 @@ file at the step named.
 
 | File | Read at | Holds |
 |---|---|---|
+| `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
 | `references/surfaces.md` | step 1 | the surface and persona per product type, the fail-fast rule |
 | `references/cases.md` | step 2 | the scope, and deriving cases from changes, specs, and blast radius |
 | `references/report.md` | step 2, again at step 5 | the three statuses, the evidence to capture, the report depth and formats |
@@ -28,8 +29,8 @@ file at the step named.
 
 ## Side effects
 
-Driving the product's own surface is testing, not fixing. Creating, updating, and
-deleting records through it is fine in a dev or local environment. Any other environment,
+Use disposable test data in a local or private dev environment. In safe mode,
+change only fixtures this run can discard or restore without affecting others. Any other environment,
 such as a shared staging or anything prod-like, needs the user's explicit confirmation
 before the first mutation. Without it, the mutation cases are BLOCKED. Keep the artifacts
 you create. They reproduce findings, and the report lists them.

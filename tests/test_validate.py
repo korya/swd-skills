@@ -1,12 +1,13 @@
 """Tests for the skill checks in scripts/validate.py.
 
-Stdlib only, like the validator. Each test builds a throwaway skills/ tree so the
-thresholds are exercised at their exact edges — the failures they guard against are silent.
+Shared links resolve in the shipped tree. Temporary skill trees exercise budget
+thresholds and invalid references without changing the plugin.
 """
 
 from __future__ import annotations
 
 import importlib.util
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -114,6 +115,19 @@ class FrontmatterCase(unittest.TestCase):
     def test_quoted_scalar_is_unquoted(self):
         data = self.parse('name: demo\ndescription: "quoted: with colon"')
         self.assertEqual(data["description"], "quoted: with colon")
+
+
+class SharedInstructions(unittest.TestCase):
+    def test_every_skill_references_authorization(self):
+        for path in validate.SKILLS_DIR.glob("*/SKILL.md"):
+            with self.subTest(skill=path.parent.name):
+                self.assertIn("`../../assets/authorization.md`", path.read_text())
+
+    def test_shared_asset_paths_resolve_from_their_callers(self):
+        for path in validate.SKILLS_DIR.rglob("*.md"):
+            for link in re.findall(r"`((?:\.\./)+assets/[\w.-]+\.md)`", path.read_text()):
+                with self.subTest(caller=path, link=link):
+                    self.assertTrue((path.parent / link).is_file())
 
 
 class CrossSkillReferences(unittest.TestCase):

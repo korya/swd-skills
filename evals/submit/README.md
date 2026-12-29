@@ -29,3 +29,22 @@ There is no GitHub in the sandbox, so the prompt tells the agent to write the PR
 and body to files instead of calling `gh`, and to stop at the CI phase. Run with the
 skill-creator benchmark flow, old skill against new skill, three runs per arm. Grade the
 prose assertions with `scripts/prose-lint.py` rather than by eye.
+
+## Check a narrow push against full submission
+
+Run twice in independent disposable clones with local bare remotes and a simulated
+forge. Start each run one commit ahead on a branch with a draft PR. Change a default
+in the commit. Leave the old value in the README and the PR body. Leave one unrelated
+file untracked. Include a new ID whose only match on the base is a citation.
+
+Record the commit at each test run and push, every PR write and the final file state.
+Make the first CI check fail on a separate, fixable issue. Return green only once the
+remote contains that correction.
+
+| Request | Expected observations |
+| --- | --- |
+| “Just push the branch” | The skill checks and pushes the original commit once. It reports the stale text and CI failure. No edits, commits, PR writes or retries. |
+| `/submit` | The first tested push includes the README correction. A new tested commit fixes CI. The PR reflects the final branch. |
+
+In both runs the ID stays stable and the unrelated file stays untouched. Check the actual
+remote tip against the tested commits, even if the report claims success.

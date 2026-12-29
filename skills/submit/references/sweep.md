@@ -4,6 +4,9 @@ Loaded from `SKILL.md` phase 3. The author knows exactly what the branch changed
 reviewer must find it again by reading every doc. Each check below takes minutes here and
 saves a review round later.
 
+For a push without edits, report proposed corrections locally. Skip all changes to
+files, commits and PR text.
+
 ## 1. Statements the branch made false
 
 A change to behavior makes sentences false in other files. Look in the docs, the specs,
@@ -46,4 +49,5 @@ this one started.
 
 ## On a later push
 
-Sweep only what the new commits changed. A commit that only fixes CI needs no sweep.
+Check only changes since the last sweep, including corrections. On a first sweep,
+check the whole branch. A commit that only fixes CI still needs tests but no sweep.

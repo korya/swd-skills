@@ -6,8 +6,8 @@ description: >-
   correctness, completeness, architecture, conventions, security, privacy, testing, reversibility,
   and dependencies, judge whether it is right-sized, and verify every significant finding
   independently. Returns a six-signal report: done well, gaps, issues rated Critical to Low with a
-  separate confidence verdict, questions, suggestions, known limitations. Posts the report on the
-  PR unless `--no-post` is given. Use when the user says
+  separate confidence verdict, questions, suggestions, known limitations. A direct invocation posts on the PR
+  unless `--no-post` is given. An automatic review stays local unless asked to post. Use when the user says
   "/examine", "examine this PR", "review this PR", "review pr #N", "review my branch", "look over
   my pull request", "check my PR before merge", or asks for a deep code review. Holistic where the
   host's built-in review is defect-first.
@@ -24,6 +24,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 
 | File | Read at | Holds |
 |---|---|---|
+| `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
 | `references/audit.md` | step 5 | the audit axes, the Occam pass, document targets |
 | `references/verify.md` | step 7 | the verdict rubric and the gap sweep |
 | `../../assets/writing.md` | step 8 | the writing rules for the report |
@@ -35,10 +36,10 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 - **Trust nothing.** The description, the diff, green tests, and your own candidates are
   claims. They become findings only after step 7.
 - **Judge against the project's rules, not generic practice.** A finding cites its rule.
-- **One visible act: the report on the PR.** Read and run anything locally. Experiment in a
-  detached worktree (`git worktree add --detach`) or outside the repo, never in the primary
-  checkout. Step 9 posts the report. Never push, edit the PR, trigger CI, or contact anyone
-  unless the user asks during this review.
+- **Local experiments.** Work in a detached worktree or outside the repo. Never push,
+  edit the PR, trigger CI or contact anyone without a specific request.
+- **Posting.** A direct `/examine` on a PR authorizes one review comment. In safe mode,
+  post only if the user requested it. `--no-post` and non-PR targets stay local.
 
 ## Target and mode
 
@@ -53,7 +54,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 `/examine [quick|full] [--no-post] <target>`. Default to **full** for migrations, auth, payments,
 personal data, dependencies, infra, or more than about 15 files. Otherwise use **quick**.
 State the mode and why. Quick runs steps 1 to 5 with axes 5a to 5d and 5i only, then steps
-7 and 9. It skips host reviewers and the Occam pass, lists skipped axes under Not reviewed,
+7 to 9. It skips host reviewers and the Occam pass, lists skipped axes under Not reviewed,
 and reports at most 8 Issues. Never pad toward the cap.
 
 ## Workflow
@@ -85,13 +86,10 @@ and synthesis.
    the candidate. Then make one fresh-eyes sweep for what the list missed.
 8. **Synthesize.** Read `../../assets/writing.md` and `references/report.md` now. Assign
    severities and build the report.
-9. **Report.** Write the report to a file and run
-   `<plugin root>/scripts/prose-lint.py` on it. Fix every finding in the text. If the host
-   has a structured findings tool, call it once with the Issues. Print the report. When
-   the target is a PR, post the report on it as one comment and give the comment's link.
-   The comment opens with the head commit it reviewed. `--no-post` keeps the report local,
-   and so does a target that is not a PR. Then give the path of the report file, so the
-   author's session can read it.
+9. **Report.** Save the report and lint it with `<plugin root>/scripts/prose-lint.py`.
+   Fix every finding in the text. Print the report and give its path. Use a structured
+   findings tool once for Issues only if it respects the same posting limits.
+   When authorized, post one PR comment starting with the reviewed commit. Give its link.
 
 ## Done when
 

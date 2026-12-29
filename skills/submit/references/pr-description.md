@@ -1,7 +1,7 @@
 # PR title and description
 
 Loaded from `SKILL.md` phase 5, before drafting a new description (5a) and before
-validating an existing one (5b). Every sentence here follows `../../assets/writing.md`.
+validating an existing one (5b). Every sentence here follows `../../../assets/writing.md`.
 
 ## Title
 

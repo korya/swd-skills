@@ -1,6 +1,6 @@
 ---
 name: rebase
-description: Rebase a work-in-progress or completed branch onto a new base, ensuring the rebased changes still satisfy their original spec, comply with the (possibly updated) architecture, conventions, and invariants of the new base, and introduce no regressions. Use when the user says "rebase this branch on X", "rebase my work on master", "move these commits onto the new base", or otherwise asks to migrate a set of commits onto a different base than they were authored against.
+description: Rebase a branch onto a new base and check the result against the original spec, updated architecture and invariants. Use for "/rebase", "rebase my branch on main" or "move these commits onto a new base". An automatic match stays local unless the user requests a push.
 ---
 
 # Rebase a branch onto a new base
@@ -17,6 +17,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 
 | File | Read at | Holds |
 |---|---|---|
+| `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
 | `references/stash.md` | step 0, only if the tree is dirty | the labeled stash, the restore, a conflicted pop |
 | `../../assets/writing.md` | step 7, before writing the plan | the writing rules for every text a person reads |
 | `references/push.md` | steps 1 and 11 | save the remote head before rewriting, then push with a lease |
@@ -27,18 +28,18 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 - `curr`: the branch or commit being rebased. Default: `HEAD`.
 - `old_base`: what `curr` was branched from. Default: the merge-base of `curr` and
   `new_base`.
-- `new_base`: the target. Default: `master` or `main`. Confirm with the user.
+- `new_base`: the target. Confirm the default (`master` or `main`) if omitted.
 
 If any is ambiguous, ask. A wrong base silently invalidates the whole analysis.
 
-`/rebase [--no-push] [<target>]`. Invoking it is consent to force-push the rebased branch
-with a lease, once step 10 passes. `--no-push` stops before the push and asks.
+`/rebase [--no-push] [<target>]`. Direct invocation authorizes a leased push after
+verification. In safe mode, rebase locally unless the user also requested a push.
+`--no-push` or a local-only request ends with a local report. Skip step 11.
 
 ## Workflow
 
 0. **Preflight.** If `git status --porcelain` is not empty, read `references/stash.md`
-   now. The uncommitted work must survive the rebase. Stash it under a label, never
-   silently.
+   now. Plan a labeled stash. Leave the tree intact until step 8.
 1. **Three points.** State the hashes of `curr`, `old_base`, and `new_base` to the user. If
    `old_base` equals `new_base`, there is nothing to do. Say so and stop.
    For a push, follow `references/push.md` now to save and check the remote head.
@@ -75,21 +76,20 @@ with a lease, once step 10 passes. `--no-push` stops before the push and asks.
    non-trivial rebase gets three passes: assumptions, spec and architecture, edge cases.
 7. **Present the plan.** Read `../../assets/writing.md` now. Per commit: replay, replay
    with edits, drop, split, or new commit, with the files and changes for each edit. Ask
-   the open questions now, not mid-rebase. Name the push: the branch, its PR, and any
-   branch stacked on it. Wait for approval unless in auto mode and the rebase is low-risk.
-8. **Execute commit by commit.**
+   the open questions now, not mid-rebase. Name any planned push, its PR and any dependent
+   branches. Wait for approval unless the user authorized a low-risk automatic run.
+8. **Execute commit by commit.** Stash any edits per `references/stash.md` first.
    - Resolve each conflict by reading both sides. Never `-X theirs` or `-X ours`.
    - An edit that preserves a commit's intent goes into that commit. A new fix found
      during the rebase gets its own commit.
    - Lint and unit-test the affected area after each commit. Never `--no-verify`.
    - A risky commit, in shared code, schemas, auth, or billing, also gets an e2e check or
      an explicit ask.
-9. **Restore the stash** if step 0 made one, per `references/stash.md`. A conflicted pop
+9. **Restore the stash** if step 8 made one, per `references/stash.md`. A conflicted pop
    goes to the user, never through `checkout --` or `reset --hard`.
 10. **Verify.** Run the full lint and unit tests on the affected components, and an e2e
-    sanity check of the behavior the branch delivers. Re-read the original spec or PR
-    description against the result. Check the surfaces the delta touched and `curr` did
-    not. They are the easiest to break and to miss.
+    check. Verify the exact commit in a clean tree if local edits could affect results.
+    Check the result against the original spec or PR and any surfaces only the delta touched.
 11. **Push.** Follow `references/push.md` with the lease saved at step 1.
 12. **Report** as an inverted pyramid. The headline says succeeded, succeeded with
     adjustments, or blocked. Then the per-commit outcome, the spec or invariant deviations
@@ -113,5 +113,5 @@ step that produces it.
   note.
 - [ ] The original acceptance criteria are still met. The surfaces the delta touched and
   `curr` did not were checked, and "nothing broken there" is a finding.
-- [ ] The branch was pushed with a lease after step 10 passed, or the user was asked.
+- [ ] The result stayed local or an authorized push used the saved lease after verification.
 - [ ] The report passes `prose-lint.py` with no findings.

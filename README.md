@@ -10,16 +10,35 @@ swd is a plugin of skills that take a change from a fuzzy request to a merged pu
 | **[/blueprint](./skills/blueprint)** | Plans a change after it checks every assumption against the code and the specs. The plan's first two sections are enough to accept or reject it. With `--artifact` it also builds an illustrated explainer of the plan. | "/blueprint", "plan this thoroughly", "deep plan". |
 | **[/rca](./skills/rca)** | Finds the root cause of a failure: a repro, a timeline, a 5-whys chain with evidence, and a sweep for siblings. It proposes a symptom fix and a cause fix, and a way to prevent the class. | "/rca", "root cause", "5 whys", "why is this failing". |
 | **[/repo-docs](./skills/repo-docs)** | Creates or extends `AGENTS.md` and `docs/`, so coding agents read the project's conventions instead of guessing them. | "document the project for coding agents", "add AGENTS.md". |
-| **[/rebase](./skills/rebase)** | Replays commits onto a new base and keeps their intent, the invariants, and the conventions intact. Conflict resolution is the smallest part. It then pushes the branch with a lease, unless `--no-push` is given. | "rebase this branch on X", "move these commits onto the new base". |
-| **[/submit](./skills/submit)** | Turns finished work into a draft PR with green CI. It makes a feature branch and Conventional Commits, and runs the pre-push checks. Before the push it sweeps the docs for statements the change made false. The description opens with what the reviewer decides on. | "/submit", "open a PR", "push this up". Use it instead of `git push` or `gh pr create`. |
-| **[/examine](./skills/examine)** | Reviews a PR, a branch, or the working tree for production risk first. The host's own review finds defects. This one also judges the intent, the approach, and the size. It posts its report on the PR unless `--no-post` is given. It also reviews a plan or a design brief before anything is built. | "/examine", "review this PR", "check my PR before merge". |
-| **[/revise](./skills/revise)** | Answers review feedback instead of obeying it. It checks every claim against the code and the specs. Each finding gets a verdict with evidence: ACCEPT, PARTIAL, REJECT, or DEFER. Accepted items are fixed at the root, and the reply goes where the feedback lives. With `--verdict` it stops after the verdicts and waits. | "/revise", "address the review", "respond to the reviewer". |
+| **[/rebase](./skills/rebase)** | Replays and verifies commits against a new base. A direct invocation pushes with a lease on the original remote head unless you specify `--no-push`. | "rebase this branch on X", "move these commits onto the new base". |
+| **[/submit](./skills/submit)** | Prepares commits and a draft PR. Checks and any authorized corrections run again before each push. Full submission includes PR updates and CI fixes. | "/submit", "open a PR", "push this up". Use it instead of `git push` or `gh pr create`. |
+| **[/examine](./skills/examine)** | Reviews code and design for production risks. A direct invocation posts one report on the PR unless you specify `--no-post`. | "/examine", "review this PR", "check my PR before merge". |
+| **[/revise](./skills/revise)** | Checks feedback against evidence. A direct invocation fixes accepted findings, replies and resubmits. Use `--verdict` for assessment alone. | "/revise", "address the review", "respond to the reviewer". |
 | **[/e2e-test](./skills/e2e-test)** | Tests the product the way its user does: a web app in the browser, a CLI through its binary, a library through consumer programs. It reports each case as PASS, FAILURE, or BLOCKED, and fixes nothing. | "/e2e-test", "test it as the end user", "test it in the browser". |
 | **[/drift](./skills/drift)** | Finds where the product and its specs disagree. It runs every criterion in the spec set against the product through its real surface, lists behaviour no criterion covers, and reports each with the run that shows it. Which side changes is the user's call. | "/drift", "drift check", "do the specs still match the product" |
-| **[/next](./skills/next)** | Closes out a merged pull request. It first names the task and checks on the forge that it is merged, and it asks when either is unclear. Then it removes the branch, the worktree, and the scratch resources the task left, after it proves each removal safe. It asks before it touches anything else, and names what to work on next. | "/next", "merged, clean up", "what is next?" |
+| **[/next](./skills/next)** | Verifies the merge, inventories leftovers and recommends the next task. A direct invocation or cleanup request removes proven leftovers. | "/next", "merged, clean up", "what is next?" |
 | **/implement** | Runs an approved blueprint step by step, with tests per step. This one is still on the drawing board. | Nothing yet. Progress is in [#27](https://github.com/korya/swd-skills/issues/27). |
 
 In Claude Code, type the slash command or say one of the triggers. In Codex, every skill is a namespaced mention, such as `$swd:spec` or `$swd:submit`.
+
+## What an invocation authorizes
+
+A direct command runs the documented workflow within any limits you give.
+When your words match a skill, the agent still follows it in
+[safe mode](assets/authorization.md). It does the checks and requested local work.
+It skips irreversible or externally visible actions unless you requested them.
+
+| Request | Result |
+| --- | --- |
+| “Review this PR” | Local report. “Review and post” adds one comment. |
+| “Rebase onto main” | Local rebase and verification. “Rebase and push” adds a leased push. |
+| “What do you think of this feedback?” | Local verdicts. No fixes or replies. |
+| “Just push” | Check and push existing commits. Report stale PR text or CI failures without changing either. |
+| “Merged. What is next?” | Check the merge and recommend a task. No cleanup. |
+
+These limits apply to retries and handoffs between skills. A narrower request also
+limits a direct command. For example, `$swd:submit` with “just commit” stops after
+the commit.
 
 ## Install
 
@@ -141,7 +160,7 @@ python3 -m unittest discover -s tests
 python3 scripts/prose-lint.py --strict README.md assets skills
 ```
 
-The validator checks both manifests and every skill. The tests cover the validator, the prose linter, and the guard hook. The linter checks the README, the assets, and the skills against the writing rules. CI runs all three. It also runs each host's own validator, and a lint of the skills against the Agent Skills spec.
+The validator checks both manifests and every skill. The tests cover validation, prose lint, the guard hook and Git leases against a temporary remote. The linter checks the README, the assets, and the skills against the writing rules. CI runs all three. It also runs each host's own validator, and a lint of the skills against the Agent Skills spec.
 
 Codex loads at most 8,000 bytes of a `SKILL.md`, frontmatter included, and drops the rest without a warning. It also cuts a description past 1,024 characters in its catalog ([#10](https://github.com/korya/swd-skills/issues/10)). The validator prints each skill's budget, warns from 90% of a limit, and fails the build past it. Keep `SKILL.md` a skeleton of steps, and put the depth into `references/` files that the skill reads at the step that needs them.
 
@@ -161,6 +180,7 @@ hooks/
   hooks.json         # the Claude Code hooks the plugin installs with itself
   guard-pr.py        # PreToolUse: refuses a bare `gh pr create` unless /submit is running
 assets/
+  authorization.md   # scope for direct invocations and automatic matches
   hosts.md           # how to select one profile or use host defaults
   hosts/             # reader settings and attribution source for each host
   writing.md         # the writing rules for every skill and every document it produces
@@ -169,16 +189,16 @@ assets/
 scripts/
   validate.py        # manifest and budget checks, run by CI on every push
   prose-lint.py      # mechanical check of the writing rules, run by CI on skills and assets
-tests/               # unit tests for the validator, the linter, and the guard hook
+tests/               # validator, linter, guard hook and Git workflow tests
 evals/               # per-skill eval fixtures and benchmarks, in the skill-creator format
 LICENSE              # AGPL-3.0-or-later
 ```
 
-The plugin ships a single hook, and only Claude Code runs it. `hooks/guard-pr.py` refuses a bare `gh pr create` and tells the agent to run `/submit` instead. `/submit` sets a marker, `swd-submit`, in its first phase and removes it in its last.
+The plugin ships a single hook, and only Claude Code runs it. `hooks/guard-pr.py` refuses a bare `gh pr create` and tells the agent to run `/submit` instead. For authorized PR creation, `/submit` sets the `swd-submit` marker and removes its own marker on exit. Other skills leave it alone.
 
 The marker lives in the repository's common git directory, which all worktrees of the repository share. The hook accepts the command while the marker exists and is under four hours old. It looks in the repository the command runs in. That is the directory of a literal `cd <dir>` before `gh pr create`, else the session's directory. It ignores heredoc bodies.
 
-Without the hook, an agent that knows `gh pr create` skips the PR body, the screenshots, and the CI gate that `/submit` owns. Hosts without hooks rely on the skill description, which states the same rule.
+Hosts without the hook rely on the skill instructions. The marker grants no permission to create a PR.
 
 Each host reads its own manifest. Claude Code reads `.claude-plugin/marketplace.json` and ignores `plugin.json`. Codex reads `plugin.json` first and rejects a wrong `$schema` outright. CI runs both hosts' own validators. `scripts/validate.py` adds the checks that neither host makes:
 

@@ -1,10 +1,10 @@
 # Responding: the table, the threads, the tickets
 
-Loaded from `SKILL.md` step 5. A verdict that never reaches the reviewer is half done.
+Read the table format at step 3. Use the reply rules at step 5 within the authorized scope.
 
 ## The decision table
 
-Published before code changes (step 3) and repeated in the final report:
+Show this table to the user at step 3 and again in the final report.
 
 ```markdown
 | ID | Finding (reviewer's words, abridged) | Verdict | Evidence and justification |
@@ -19,15 +19,15 @@ Counts up front: `2 ACCEPT, 1 PARTIAL, 3 REJECT, 1 DEFER, 1 NEEDS-INPUT`.
 
 ## Verdict only
 
-With `--verdict` the user reads the table to decide, so the table must stand alone. Under
-it, give each finding two plain sentences. The first says what the problem is, in the
+For an assessment, the table must stand alone. Under it, give each finding two plain
+sentences. The first says what the problem is, in the
 user's words and not in the reviewer's shorthand. The second says what you would change,
-or why you would change nothing. Close with one line that says what a "yes" starts: the
-fixes, the replies, and the re-submission.
+or why you would change nothing. State any proposed next action separately. An answer to
+a decision card resolves only that card.
 
 ## Reply where the feedback lives
 
-Feedback that arrived as forge review threads is answered on those threads. The reviewer
+When replies are authorized, answer forge review threads on those threads. The reviewer
 should not have to find a session report to learn what happened to their comment. Per
 thread, one reply:
 
@@ -38,8 +38,7 @@ thread, one reply:
   specific. "Won't fix" with no reasoning is silence wearing a costume.
 - **DEFER.** The acknowledgment, why not this PR, and the proposed ticket's title.
 
-Feedback that arrived as one PR comment has no threads. An `/examine` report is such a
-comment. Answer it with one PR comment that holds the decision table.
+For a single PR comment, such as an `/examine` report, use one reply with the table.
 
 Fetch and reply through the forge's CLI. On GitHub, `gh api` reaches review-comment threads
 and `gh pr comment` posts the PR-level summary. Feedback that arrived as pasted text or
@@ -55,7 +54,6 @@ the reply on the thread says "proposed", not "filed", until then.
 
 ## The report
 
-An inverted pyramid. Counts and the table first. Then the open NEEDS-INPUT questions, the
-ones blocking a verdict, each as a decision card per `../../assets/decisions.md`. Then the ticket drafts, the list of commits made, and the
-re-submission status from the `/submit` mechanics: checks, PR revalidation, CI. A reader who
-stops after the table knows what happened to every finding.
+An inverted pyramid. Counts and the table first. Then give any ticket drafts, commits,
+checks, PR updates and CI results. End with any open NEEDS-INPUT questions as decision
+cards per `../../../assets/decisions.md`.
