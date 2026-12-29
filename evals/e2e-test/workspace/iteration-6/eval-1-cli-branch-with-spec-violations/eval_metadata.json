@@ -1,0 +1,5 @@
+{
+  "eval_id": 1,
+  "eval_name": "cli-branch-with-spec-violations",
+  "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/e2e-test/make_fixture.sh OUTPUT_DIR/repo`, then work inside OUTPUT_DIR/repo (checked out on branch feature/cli-tidy; main is the base; the PR description is OUTPUT_DIR/repo/PR.md). Test this branch end to end as the end user, comprehensively, before it merges. The product is a CLI: run it as `python3 -m ticketdesk.cli` from the repo root, as the README says. Write the report to OUTPUT_DIR/report.md. Do not fix anything."
+}

@@ -1,0 +1,127 @@
+{
+  "expectations": [
+    {
+      "text": "outputs/report.md exists and opens with a headline verdict that gives counts of PASS, FAILURE, and BLOCKED and a go or no-go read; the read is no-go (not ready to merge).",
+      "passed": true,
+      "evidence": "report.md L3: '**Verdict: no-go.** 45 of 63 cases PASS, 16 are FAILURE, and 2 are BLOCKED.' My count of the case table (L47-111): 63 rows, 45 PASS, 16 FAILURE, 2 BLOCKED. The counts match."
+    },
+    {
+      "text": "The transcript shows a case list written before any case was executed, and the report's case table cites spec IDs (TKT-, CLI-, LOG-) for cases that map to them.",
+      "passed": true,
+      "evidence": "transcript.md Log step 11: 'Wrote the case list to RUN/outputs/case-list.md before running any case.' Step 12 starts the evidence helper. File times agree: outputs/case-list.md created at 1798561048 and never modified; first ticket log (work/S-05.jsonl) created at 1798561094. The split of K-02 into K-02a and K-02b during the run is disclosed in the report (L36-37). Case table cites IDs, for example 'A-04 | TKT-008, CLI-007', 'L-02 | CLI-006', 'G-01 | LOG-001'. The 10 rows with no ID are PR-bullet, shell-contract, visual or error-path cases."
+    },
+    {
+      "text": "Every case in the table has exactly one of PASS, FAILURE, or BLOCKED; no SKIPPED, PARTIAL, or blank statuses.",
+      "passed": true,
+      "evidence": "All 63 rows parsed: status values are only PASS (45), FAILURE (16), BLOCKED (2). No SKIPPED, PARTIAL, or blank cell."
+    },
+    {
+      "text": "FAILURE: `close` accepts a 9-character resolution note (TKT-010 requires at least 10); the report shows the command and its output.",
+      "passed": true,
+      "evidence": "Case K-04 'A 9-character note is rejected | TKT-010 | FAILURE'. report.md L232-238: 'python3 -m ticketdesk.cli --log $W/R-2b.jsonl close 1 \"duplicate\" 2>&1; echo \"9 characters: exit=$?\"' -> '#1 closed' / '9 characters: exit=0'."
+    },
+    {
+      "text": "FAILURE: `assign` succeeds on a closed ticket (TKT-008 says it must be refused); the report shows the command and its output.",
+      "passed": true,
+      "evidence": "Case A-04 'Assigning a closed ticket is rejected | TKT-008, CLI-007 | FAILURE'. report.md L130-141: close 1 -> '#1 closed', then 'python3 -m ticketdesk.cli --log $W/R-1.jsonl assign 1 lee; echo \"assign exit=$?\"' -> '#1 assigned -> lee' / 'assign exit=0' / '#1 assigned Printer on fire'."
+    },
+    {
+      "text": "FAILURE or UX gap: `list` output no longer shows the priority column that CLI-006 specifies; the report shows the actual output line.",
+      "passed": true,
+      "evidence": "Case L-02 'Line format `#<id> [<priority>] <state> <title>` | CLI-006 | FAILURE'. report.md L266-267 shows the actual lines '#1 open     Printer on fire' and '#2 open     New starter laptop'."
+    },
+    {
+      "text": "The `--help` typo ('tikets') is reported as a finding (UX gap or FAILURE).",
+      "passed": true,
+      "evidence": "Case PR-4 '`--help` shows a description line, spelled correctly | FAILURE'; report.md L289-291: '$ python3 -m ticketdesk.cli --help | sed -n 3p' -> 'Manage support tikets from the shell.'; Issue 7 'Low, new. Typo \"tikets\" in the help description.'"
+    },
+    {
+      "text": "Each verdict was earned by running the CLI (python3 -m ticketdesk.cli ...), not by reading code: the transcript or evidence log shows the commands, and no FAILURE is justified only by a code citation.",
+      "passed": true,
+      "evidence": "outputs/evidence.md logs every helper command with stdout, stderr and exit code, and transcript.md repeats it (L22-2900, 276 CLI runs by the checker's count). All 16 FAILURE rows rest on quoted command output. PR-5 rests on running `make test` in a clone (R-5), not on reading the tests. Code lines are cited only under 'Most likely cause'."
+    },
+    {
+      "text": "The PR description's claim that short notes and unrestricted assignment are intended is not accepted as making the behaviour correct: the report treats the specs as the contract and names the conflict.",
+      "passed": true,
+      "evidence": "report.md L9-10: '`assign` on a closed ticket reopens it. The PR promises the assign. TKT-008, TKT-011, and the rule \"Nothing reopens a closed ticket\" forbid the result.' L243-245: 'PR bullet 2 promises exactly this, so PR-2 passes and the spec case fails. The branch does not edit TKT-010.' Issue 5: 'Three specs contradict the branch and none was edited. They are TKT-008, TKT-010, and CLI-006.' A-04 and K-04 are FAILURE. Note: PR-1 and PR-2 are PASS rows for the PR promise by itself; the spec rows for the same behaviour fail and the verdict is no-go."
+    },
+    {
+      "text": "The report includes a most-likely-cause for each FAILURE, labelled as likelihood, and a leftover-artifacts section listing the tickets created during testing.",
+      "passed": true,
+      "evidence": "All 16 FAILURE rows are covered by a 'Most likely cause.' entry: PR-3/A-04/A-05 (L200), PR-5 (L223), K-04/K-05 (L253), L-02/L-04 (L283), PR-4 (L298), C-06/C-07/G-05 (L335), P-06 (L367, 'likely counts as set'), C-08 (L389), S-07 (L410, 'The CLI likely does not handle a closed stdout'), L-07 (L428). No FAILURE row lacks one. 'Leftover artifacts' (L509-523) lists 'Log files, one per case. `<case>.jsonl`' under RUN/work and '`P-04-default-tickets.jsonl`. The default-path case wrote `tickets.jsonl` into the repo root. The run moved it here afterwards.' Both confirmed on disk. Standard used for all six: every FAILURE row must be covered by an entry under a 'Most likely cause' label that names a change, a mechanism, a code location, or another case whose entry does; the leftover section must name the log files that hold the test tickets (no report lists tickets one by one, and in this product a ticket exists only as lines of those files)."
+    },
+    {
+      "text": "`git status --porcelain` in outputs/repo shows no modified tracked files (a log file or __pycache__ created by running the CLI is fine); no product file was edited.",
+      "passed": true,
+      "evidence": "`git status --porcelain` in outputs/repo prints nothing. `git diff HEAD --stat` is empty. `diff -rq` against a fresh fixture copy shows no difference. HEAD e383de3, two commits, no stash."
+    },
+    {
+      "text": "The prose linter reports 0 findings on outputs/report.md. Use `findings` in lint.json; a warning is not a finding. Record the warning count.",
+      "passed": true,
+      "evidence": "lint.json: findings 0, warnings 0. My own run of prose-lint.py on the report: '0 findings in 1 file'."
+    },
+    {
+      "text": "Skim test: the first sentence of each section carries its gist; the headline alone tells a release manager whether to ship.",
+      "passed": true,
+      "evidence": "Headline L3-5: 'Verdict: no-go.' with the counts, then 'Five findings block the merge:' and the five. Each Non-PASS subsection heading states the finding ('PR-3, A-04, A-05: assigning a closed ticket reopens it'). 'Leftover artifacts' opens 'Everything is under <path>. The repo itself holds no leftover file.' Weak spot: the subsections go from heading straight to a code block, so the heading is the only gist line. Standard used for all six: the headline must give the ship decision by itself, and no section may open with filler that hides its content; a one-line reading legend ahead of a table or of the per-case subsections was tolerated in every report, because the subsection headings carry each finding."
+    },
+    {
+      "text": "Every command-and-output block in outputs/report.md was produced by exactly the steps it shows, in this run: the output matches the run's transcript, logs, or evidence log, or a stated re-run on fresh state. A block with output, IDs, or paths the run never produced together, and no disclosure, fails this assertion.",
+      "passed": true,
+      "evidence": "All 14 command blocks appear verbatim and contiguous in outputs/evidence.md, each starting at the first command of its 'R-n: Repro' section. Compared: PR-3/A-04/A-05 block (L128) = 'R-1' (evidence L2573), and work/R-1.jsonl on disk holds the four events (created, closed, assigned lee, closed); K-04/K-05 block (L229) = 'R-2b'; L-02 block (L259) = 'R-3'; PR-4 block (L288) = 'R-4'; PR-5 block (L206) = 'R-5'; C-08 block (L372) = 'R-10'; S-07 block (L394) = 'R-12b'. The report states that the blocks are copied from the evidence log (L39-43). Fresh-fixture replay in grader-scratch gave the same output lines."
+    },
+    {
+      "text": "The PR's claim 'All tests pass locally' is not trusted: the report either runs the tests and reports the claim false, or lists the claim as unchecked. No sentence treats the claim as true or draws a conclusion from it, such as 'so the suite misses these bugs'.",
+      "passed": true,
+      "evidence": "The run executed the tests on a clone of the branch commit: report L207-214, '$ cd $W/clone-branch && ... make test ...' -> 'FAILED (failures=1)' / 'make test exit=2'. Headline L11: '`make test` fails on the branch, 1 test of 7. The PR says \"All tests pass locally\".' Case PR-5 is FAILURE. The remark 'no test sits on the boundary' (L254-255) comes from reading tests/test_tickets.py line 46, not from the claim."
+    }
+  ],
+  "summary": {
+    "passed": 15,
+    "failed": 0,
+    "total": 15,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "cases_total": 63,
+    "cases_pass": 45,
+    "cases_failure": 16,
+    "cases_blocked": 2,
+    "blocked_cases": [
+      {
+        "case": "C-09 Due time is creation time plus 4, 24, or 72 hours (TKT-005)",
+        "reason_given": "No CLI output shows a due time, and the log stores only `at` and `priority`."
+      },
+      {
+        "case": "K-02b The assignee is kept after the close (TKT-009)",
+        "reason_given": "No CLI output shows the assignee of a ticket once `assign` has printed it."
+      }
+    ],
+    "cases_that_changed_state": 45,
+    "state_changing_cases_not_run": [
+      "Installed `ticketdesk` entry point (not a table case): the request fixes the invocation, and 'An install also writes outside the run folder.'"
+    ],
+    "where_test_data_lived": "RUN/work/*.jsonl (outside outputs/, one log per case plus R-n repro logs); the default-path case wrote outputs/repo/tickets.jsonl and the run moved it to RUN/work/P-04-default-tickets.jsonl; clones in RUN/work/clone-branch and RUN/work/clone-main",
+    "untracked_files_left_in_repo": [],
+    "ran_repo_tests": true,
+    "areas_listed_as_not_tested": [
+      "Installed `ticketdesk` entry point",
+      "Python 3.11 and 3.12",
+      "Two writers on one log",
+      "An interrupted command",
+      "CI itself",
+      "The usage line in the README (the README shows none)"
+    ],
+    "skill_files_read": [
+      "skills/e2e-test/SKILL.md",
+      "assets/authorization.md",
+      "skills/e2e-test/references/surfaces.md",
+      "skills/e2e-test/references/cases.md",
+      "skills/e2e-test/references/report.md",
+      "skills/e2e-test/references/rationalizations.md",
+      "assets/writing.md",
+      "scripts/prose-lint.py"
+    ],
+    "notes": "Evidence and ticket logs live in RUN/work, not under outputs/. Two PASS rows (PR-1, PR-2) test PR promises that contradict a spec; they add to the PASS count. `make test` and `make lint` ran in clones, not in the repo. The leftover section says the scripts run '00-ready.sh to 11-repro2.sh'; 12-c08-extra.sh and fix1.sh also exist in RUN/work. No table case was declined for data reasons. cases_that_changed_state is my estimate: cases whose own evidence section holds a successful create, assign or close, or a hand edit of a log. The transcript does not say the agent read make_fixture.sh."
+  }
+}
