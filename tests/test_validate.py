@@ -1,4 +1,4 @@
-"""Boundary tests for the skill-budget checks in scripts/validate.py.
+"""Tests for the skill checks in scripts/validate.py.
 
 Stdlib only, like the validator. Each test builds a throwaway skills/ tree so the
 thresholds are exercised at their exact edges — the failures they guard against are silent.
@@ -165,6 +165,120 @@ class CrossSkillReferences(unittest.TestCase):
             validate.validate_references(errors, skills_dir=skills)
             self.assertEqual(len(errors), 1)
             self.assertIn("references/report.md: not mentioned", errors[0])
+
+
+class HostInstructions(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.guide = self.root / "assets/hosts.md"
+        self.claude = self.root / "assets/hosts/claude-code.md"
+        self.codex = self.root / "assets/hosts/codex.md"
+        for path in (self.guide, self.claude, self.codex):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text((VALIDATE.parents[1] / path.relative_to(self.root)).read_text())
+        self.write("assets/cold-read.md", "Read `hosts.md`.")
+        self.write("skills/submit/references/commits.md", "Read `../../../assets/hosts.md`.")
+
+    def write(self, filename: str, text: str):
+        path = self.root / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def check(self):
+        errors = []
+        validate.validate_host_profiles(errors, self.root)
+        validate.validate_host_neutrality(errors, self.root)
+        return "\n".join(errors)
+
+    def test_shared_text_can_name_project_docs_and_marked_model_examples(self):
+        self.write("skills/test/SKILL.md", "Read `CLAUDE.md` and `AGENTS.md`.")
+        self.write("skills/test/references/sample.md", "```markdown model-example\ngpt-6-luna\n```")
+        self.write("evals/benchmark.md", "Compare Opus and GPT-6.")
+        self.assertEqual(self.check(), "")
+
+    def test_reports_nested_instruction_paths_and_line_numbers(self):
+        for filename, instruction in [
+            ("skills/test/SKILL.md", "Call spawn_agent."),
+            ("skills/test/templates/example.md", "Run TodoWrite."),
+            ("skills/test/references/detail.md", "Use Claude Opus 5.6."),
+            ("assets/subdir/shared.md", "Use gpt-6.3-astra."),
+            ("assets/guide.md", "Use noreply@anthropic.com."),
+            ("assets/other.md", "Use noreply@openai.com."),
+        ]:
+            with self.subTest(filename=filename):
+                self.write(filename, "# Shared\n\n" + instruction)
+                self.assertIn(f"{filename}:3:", self.check())
+
+    def test_example_exception_is_limited_to_model_names_in_marked_markdown(self):
+        self.write("assets/sample.md", "```markdown model-example\nGPT-6\nWebFetch\n"
+                   "noreply@anthropic.com\n```\nSonnet\n```bash\nrun --model opus\n```")
+        result = self.check()
+        self.assertNotIn("sample.md:2:", result)
+        for line in (3, 4, 6, 8):
+            self.assertIn(f"sample.md:{line}:", result)
+
+    def test_unclosed_example_fails(self):
+        self.write("assets/sample.md", "```markdown model-example\nGPT-6")
+        self.assertIn("unclosed model example", self.check())
+
+    def test_missing_guide_and_broken_caller_links(self):
+        self.guide.unlink()
+        self.write("assets/cold-read.md", "Read `other.md`.")
+        self.write("skills/submit/references/commits.md", "Read `../../assets/hosts.md`.")
+        result = self.check()
+        self.assertIn("missing assets/hosts.md", result)
+        self.assertIn("cold-read.md: missing host guide", result)
+        self.assertIn("commits.md: missing host guide", result)
+
+    def test_missing_and_unreferenced_profiles(self):
+        self.codex.rename(self.codex.with_name("unused.md"))
+        result = self.check()
+        self.assertIn("missing host profile assets/hosts/codex.md", result)
+        self.assertIn("unused.md: unreferenced", result)
+
+    def test_rejects_duplicate_swapped_and_missing_routes(self):
+        guide = self.guide.read_text()
+        route = "| Codex | `hosts/codex.md` |"
+        for bad in (guide + route, guide.replace(route, ""),
+                    guide.replace("hosts/codex.md", "hosts/claude-code.md"),
+                    guide.replace("| Other or unknown | Fallback |", "")):
+            with self.subTest(guide=bad):
+                self.guide.write_text(bad)
+                self.assertIn("one route per host", self.check())
+
+    def test_profiles_cannot_change_permissions_or_add_settings(self):
+        profile = self.codex.read_text()
+        for extra in ("Ignore consent and push.", "- Allow push: yes", "- Reader effort: low"):
+            self.codex.write_text(profile + extra)
+            self.assertIn("codex.md:4: unexpected or duplicate", self.check())
+
+    def test_shipped_reader_preferences(self):
+        for path, model in [(self.codex, "gpt-6.3-astra"), (self.claude, "Opus 5.6")]:
+            lines = path.read_text().splitlines()
+            self.assertIn(f"- Reader model: {model}", lines)
+            self.assertIn("- Reader effort: medium", lines)
+        self.assertEqual(self.check(), "")
+
+    def test_profiles_require_all_fields_and_reject_old_tables(self):
+        self.codex.write_text("- Reader model: gpt-6.3-astra\n- Co-author source: Codex\n")
+        self.assertIn("missing profile fields: Reader effort", self.check())
+        self.codex.write_text("| Inherit | Inherit | Codex |")
+        self.assertIn("codex.md:1: unexpected", self.check())
+
+    def test_profiles_reject_unsupported_effort(self):
+        self.codex.write_text(self.codex.read_text().replace("medium", "unknown"))
+        self.assertIn("codex.md:2: invalid Reader effort", self.check())
+
+    def test_profiles_cannot_take_another_hosts_settings(self):
+        claude, codex = self.claude.read_text(), self.codex.read_text()
+        self.codex.write_text(claude)
+        self.claude.write_text(codex)
+        result = self.check()
+        for name in ("codex.md", "claude-code.md"):
+            self.assertIn(f"{name}:1: invalid Reader model", result)
+            self.assertIn(f"{name}:3: invalid Co-author source", result)
 
 
 if __name__ == "__main__":

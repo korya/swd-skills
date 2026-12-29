@@ -23,13 +23,10 @@ Nothing is built on the document before the update, unless the user says to star
 
 ## Run it
 
-Start one subagent with a fresh context, after the document is presented. A fork of this
-conversation or a resumed agent carries your reasoning, so it is not a cold read.
-
-Run the reader on Opus 5.6 at medium effort when the host lets you choose. In the
-benchmark of `evals/cold-read`, iteration 3, that reader found every planted defect. It
-took under half the time of Fable 5.2 at high effort. On a host without that model, use
-its nearest model at medium effort. The brief stays the same for every model.
+After presenting the document, read `hosts.md` beside this file for the reader settings.
+If the guide is missing, leave model and effort unset. Start one subagent with a fresh
+context. A fork of this conversation or a resumed agent carries your reasoning, so it is
+not a cold read.
 
 Give the subagent four things and nothing else:
 
@@ -38,11 +35,12 @@ Give the subagent four things and nothing else:
 - the user's request, word for word
 - the brief below, word for word
 
-Withhold your reasoning, your notes, the conversation, and what you expect it to find.
+Keep run instructions out of the quoted request. Apply tool restrictions through the
+host's controls. Withhold your reasoning, your notes, the conversation, and what you
+expect it to find.
 
-A host without subagents cannot run a cold read. Never replace it with a second read in
-your own context. That read finds only what you already know. Present the document with
-the line "Cold read: not run, this host has no subagents" instead.
+If you cannot start an independent reader, report "Cold read: not run" and the reason.
+Never replace it with a second read in your own context.
 
 ## The brief
 

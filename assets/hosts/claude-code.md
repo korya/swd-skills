@@ -1,0 +1,3 @@
+- Reader model: Opus 5.6
+- Reader effort: medium
+- Co-author source: Claude Code

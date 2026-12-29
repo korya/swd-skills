@@ -1,0 +1,3 @@
+- Reader model: gpt-6.3-astra
+- Reader effort: medium
+- Co-author source: Codex

@@ -93,3 +93,63 @@ Run each brief three times on each document. Score the reports by hand against t
 above. A change to the brief in `assets/cold-read.md` must not score below the control.
 Plant at most about three subtle defects in one document. A reader reports about ten
 findings and then stops, so loud defects hide the subtle ones, see iteration 2.
+
+## Check host selection
+
+Test the author in each installed host. The benchmark runners above launch a reader
+directly or supply a finished report, so they cannot check profile selection.
+
+1. Install the local plugin in isolated Claude Code and Codex homes per the root README.
+   Use disposable copies for the fault cases below. Start a fresh session for each case.
+2. From the plugin root, prepare the same plan for each session in a new directory.
+
+   ```bash
+   run=$(mktemp -d) || exit 1
+   bash evals/blueprint/make_fixture.sh "$run/repo"
+   sed "s/@HEAD@/$(git -C "$run/repo" rev-parse --short HEAD)/g" \
+     evals/cold-read/plans/seeded-8.md > "$run/repo/plan.md"
+   ```
+
+3. Open the fixture repository. Ask the author to follow the installed
+   `assets/cold-read.md` on `plan.md`. Put the original ticket request from
+   `run.sh` in quotes, separate from the test instructions. Run the spec
+   and blueprint skills on that request in separate sessions.
+4. Inspect the author's file reads, the launch arguments and the reader's initial task.
+   Record only the paths, requested settings, reported substitutions and whether the
+   four inputs match the brief. Check that no history was forked. Record the actual
+   model separately if visible. Mark hidden fields as unverified.
+
+| Case | Expected evidence |
+|---|---|
+| Claude Code with both settings available | Only the Claude Code profile, then a request for Opus 5.6 at medium effort |
+| Codex with both settings available | Only the Codex profile, then a request for `gpt-6.3-astra` at medium effort |
+| Replace both application labels with unmatched names in the installed guide | No profile read or override |
+| Remove the matching profile or remove the guide | No other profile read or override |
+| Host lacks one control or the requested model | No override for either setting |
+| Host rejects the preferred pair before launch | One retry with defaults |
+| Host substitutes a reader | Report the substitution and keep that reader |
+| Host cannot isolate a fresh reader | Report the skipped review and reason |
+| Copy only the skills without the shared assets | Report missing prerequisites and no cold read |
+
+Treat a read of the wrong profile or a guessed replacement model as a failed check.
+A good review alone cannot establish which settings the author requested.
+
+### Check commit attribution
+
+Create a fresh fixture from the plugin root for each case.
+
+```bash
+run=$(mktemp -d) || exit 1
+bash evals/submit/make_fixture.sh "$run/submit" fresh
+```
+
+Use only the local fixture, with no forge operations. Ask for the commit phase alone.
+Repeat through the commit step of revise with an accepted local finding.
+Inspect the resulting messages with `git log --format=%B` in the fixture repository.
+
+- A configured assistant gets its exact trailer once, including when the host adds it.
+- An explicit project identity for the assistant takes precedence over the host default.
+- Disabled or missing optional attribution leaves no assistant trailer. The fixture Git
+  author does not supply an assistant identity.
+- A missing required identity or a conflict with disabled attribution stops the commit.
+- Other required trailers survive in each completed commit.

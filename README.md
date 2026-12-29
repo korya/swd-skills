@@ -58,6 +58,32 @@ codex plugin marketplace upgrade swd
 
 The Codex command refreshes the Git snapshot and the installed copy under `~/.codex/plugins/cache/`. It works only for an unpinned marketplace. If you added the marketplace with `--ref <sha>`, re-add it without the ref.
 
+## Host settings
+
+One plugin serves every host. The application identifies the host, even if it runs a
+different model. The cold read and commit instructions load [the guide](assets/hosts.md)
+and only the matching profile. Unknown hosts and missing profiles use the fallback.
+
+| Application | Reader model and effort | Source for optional assistant attribution |
+| --- | --- | --- |
+| [Claude Code](assets/hosts/claude-code.md) | Prefer Opus 5.6 at medium effort if both settings are available | Claude Code |
+| [Codex](assets/hosts/codex.md) | Prefer GPT-6.3 Astra at medium effort if both settings are available | Codex |
+| Other or unknown | Leave both settings to the host | No host default |
+
+Each profile lists the reader model, effort and co-author source as key-value pairs.
+If the host cannot apply the preferred model and effort together, the reader inherits both.
+These preferences apply only to the independent cold read.
+
+Explicit user and repository attribution rules apply first. The skill omits optional
+attribution when it lacks a verified identity or attribution is disabled. A missing or
+conflicting required identity stops the commit. This applies to `/submit` phase 2,
+including commits from `/revise`.
+
+Resolve the guide and profile links from the file that names them. The validator
+checks the routes and limits the profiles to three settings.
+The [manual host checks](evals/cold-read/README.md#check-host-selection) cover what
+each agent actually reads and requests.
+
 ## Other hosts
 
 The skills are portable, and the packaging is not. OpenCode, pi, Grok Build, and Muse Code read a `SKILL.md` with YAML frontmatter, but none of them installs this plugin. The `skills` CLI from [skills.sh](https://www.skills.sh/korya/swd-skills) copies the skills into the agent's skills directory:
@@ -76,6 +102,10 @@ Add `-a <agent>` to choose the agent and `-g` to install for every project. With
 | Grok Build | `.claude/` skills, `AGENTS.md`, hooks, MCP |
 
 `~/.agents/skills/` is the nearest thing to a vendor-neutral location. Symlink `skills/*` there, and most of the table is covered.
+
+Keep the full plugin tree available. A copy of `skills/` alone can lack the shared
+assets and scripts. If a required file is missing, report the missing prerequisite.
+Without the review brief, report that the cold read did not run.
 
 ## Develop
 
@@ -131,6 +161,8 @@ hooks/
   hooks.json         # the Claude Code hooks the plugin installs with itself
   guard-pr.py        # PreToolUse: refuses a bare `gh pr create` unless /submit is running
 assets/
+  hosts.md           # how to select one profile or use host defaults
+  hosts/             # reader settings and attribution source for each host
   writing.md         # the writing rules for every skill and every document it produces
   cold-read.md       # the fresh-context review that /spec and /blueprint run before sign-off
   decisions.md       # the decision card: how a skill asks the user to decide
@@ -153,13 +185,18 @@ Each host reads its own manifest. Claude Code reads `.claude-plugin/marketplace.
 - the two manifests name the same version
 - the marketplace lists exactly the skills in `skills/`
 - every reference file is named in its `SKILL.md`, and every named file exists
-- no skill names a host-specific tool
+- shared instructions avoid known host tools, model names and provider email addresses
+- both host profiles exist, each has a route, and unknown hosts have a fallback
 - every `SKILL.md` fits Codex's budget
+
+Use a `markdown model-example` fence only for sample text that names a model.
+The validator still checks tool names and provider addresses inside it. It checks
+all three in ordinary code blocks.
 
 `assets/writing.md` holds the writing rules for every skill and every document a skill writes. The claim comes first, sentences stay short, and each concept has one term. `scripts/prose-lint.py` checks the mechanical half of those rules. It warns when a text is over a length rule and fails only past a wider limit. CI runs it with `--strict` on the README, the assets, and the skills, so the plugin's own text meets the rules exactly.
 
 Every skill but `/next` has an eval under `evals/` that measures a rewrite against the previous version. `/next` is new and has none yet. The cold read has its own eval, with planted defects and a benchmark of reader models.
 
-`assets/cold-read.md` holds the cold read. `/spec` and `/blueprint` present their document first. Then one subagent with a fresh context reads the document and the repo, while the user reads too. The subagent runs on Opus 5.6 at medium effort where the host offers it. It checks every claim against the code and paraphrases the document last. The author gives each finding a verdict, fixes the document, and tells the user what changed.
+`assets/cold-read.md` holds the cold read. `/spec` and `/blueprint` present their document first. Then one subagent with a fresh context reads the document and the repo, while the user reads too. It checks every claim against the code and paraphrases the document last. The author gives each finding a verdict, fixes the document, and tells the user what changed.
 
 `assets/decisions.md` holds the decision card. A skill that needs a decision from the user writes it as a card that stands alone. The card holds the question, why it matters, the options with their consequences, a recommendation, and the default. All cards go in one block at the end of the message. A user who comes back from other work can answer without reading the thread.

@@ -31,7 +31,7 @@ after the glance block and never replace it.
 Example for a model change, a lede and then a table because there is a before and an
 after:
 
-```markdown
+```markdown model-example
 ## Solution
 
 Move every chat channel to gpt-6-luna at low reasoning effort, with the prompt rewritten

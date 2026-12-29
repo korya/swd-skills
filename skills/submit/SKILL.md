@@ -81,8 +81,8 @@ at phase 0 and skips the phases already satisfied, never 5b or 6 while a PR exis
 
 - [ ] Phase 0 findings stated. No phase skipped silently.
 - [ ] Work sits on a feature branch. Nothing pushed to the default branch.
-- [ ] Every new commit has a Conventional subject and the trailer. No unrelated or
-  sensitive files staged.
+- [ ] Every new commit has a Conventional subject and the applicable trailers. No
+  unrelated or sensitive files staged.
 - [ ] Every commit body and the PR body pass `prose-lint.py` with no findings.
 - [ ] Format, lint, and tests passed locally before every push.
 - [ ] The sweep ran. Stale statements are fixed or flagged, and every new ID is free.
