@@ -13,6 +13,9 @@ cheap experiment beats confident reasoning, and the source on `HEAD` beats memor
 Do not invoke it for typo fixes, single-file edits, or mechanical renames. This skill is
 expensive on purpose.
 
+`/blueprint [--artifact] <request>`. With `--artifact`, the skill also builds an
+illustrated explainer of the plan and opens it, while the cold read runs.
+
 ## Required references
 
 Paths are relative to this file. `<plugin root>` is two directories above it. Read each
@@ -26,6 +29,7 @@ file at the step named.
 | `../../assets/writing.md` | step 9, before writing the plan | the writing rules for every text a person reads |
 | `../../assets/decisions.md` | step 10 | the decision card: how to ask the user |
 | `../../assets/cold-read.md` | step 10 | the cold read: present first, one fresh reader, the brief, the verdicts |
+| `references/artifact.md` | step 10, only with `--artifact` | the illustrated explainer: what it holds, when it is updated |
 | `references/rationalizations.md` | when tempted to skip a step | why each shortcut fails |
 
 ## Workflow
@@ -56,10 +60,11 @@ file at the step named.
     `../../assets/cold-read.md` now. Present the plan at once, marked "Cold read pending":
     the headline, the approach summary, the plan's path, and each open question as a
     decision card. Then start the cold read. One fresh subagent reads the plan and the
-    repo with none of your context.
+    repo with none of your context. With `--artifact`, read `references/artifact.md` and
+    build the explainer while the read runs.
 11. **Update and gate.** When the read returns, give each finding a verdict, fix the plan,
-    and lint it again. Send the update that `cold-read.md` describes, and wait. Nothing is
-    built before the update. An architectural deviation, a spec change, or a risky
+    and lint it again. Send the update that `cold-read.md` describes, and wait. With
+    `--artifact`, update the explainer too. Nothing is built before the update. An architectural deviation, a spec change, or a risky
     migration needs explicit approval before implementation. Never proceed on auto mode.
 
 ## Definition of done
