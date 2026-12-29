@@ -23,8 +23,13 @@ Nothing is built on the document before the update, unless the user says to star
 
 ## Run it
 
-Start one subagent with a fresh context, after the document is presented. A fork of this conversation or a resumed agent
-carries your reasoning, so it is not a cold read.
+Start one subagent with a fresh context, after the document is presented. A fork of this
+conversation or a resumed agent carries your reasoning, so it is not a cold read.
+
+Run the reader on Opus 5.6 at medium effort when the host lets you choose. In the
+benchmark of `evals/cold-read`, iteration 3, that reader found every planted defect. It
+took under half the time of Fable 5.2 at high effort. On a host without that model, use
+its nearest model at medium effort. The brief stays the same for every model.
 
 Give the subagent four things and nothing else:
 

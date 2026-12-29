@@ -1,0 +1,338 @@
+[
+ {
+  "run": "base-6-1",
+  "seconds": 149,
+  "cost_usd": 1.58,
+  "turns": 7,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "base-6-2",
+  "seconds": 143,
+  "cost_usd": 1.55,
+  "turns": 7,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "base-6-3",
+  "seconds": 153,
+  "cost_usd": 1.63,
+  "turns": 10,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "base-8-1",
+  "seconds": 163,
+  "cost_usd": 1.61,
+  "turns": 13,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "base-8-2",
+  "seconds": 128,
+  "cost_usd": 1.45,
+  "turns": 8,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "base-8-3",
+  "seconds": 149,
+  "cost_usd": 1.55,
+  "turns": 9,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "batched-6-1",
+  "seconds": 130,
+  "cost_usd": 1.61,
+  "turns": 10,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "batched-6-2",
+  "seconds": 141,
+  "cost_usd": 1.56,
+  "turns": 10,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "batched-6-3",
+  "seconds": 126,
+  "cost_usd": 1.53,
+  "turns": 7,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "batched-8-1",
+  "seconds": 121,
+  "cost_usd": 1.49,
+  "turns": 7,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "batched-8-2",
+  "seconds": 113,
+  "cost_usd": 1.43,
+  "turns": 7,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "batched-8-3",
+  "seconds": 108,
+  "cost_usd": 1.42,
+  "turns": 6,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "efflow-6-1",
+  "seconds": 72,
+  "cost_usd": 1.15,
+  "turns": 5,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "efflow-6-2",
+  "seconds": 83,
+  "cost_usd": 1.13,
+  "turns": 4,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "efflow-6-3",
+  "seconds": 79,
+  "cost_usd": 1.11,
+  "turns": 5,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "efflow-8-1",
+  "seconds": 78,
+  "cost_usd": 1.17,
+  "turns": 6,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "efflow-8-2",
+  "seconds": 65,
+  "cost_usd": 1.04,
+  "turns": 5,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "efflow-8-3",
+  "seconds": 85,
+  "cost_usd": 1.16,
+  "turns": 6,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "opuslow-6-1",
+  "seconds": 57,
+  "cost_usd": 0.65,
+  "turns": 6,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opuslow-6-2",
+  "seconds": 57,
+  "cost_usd": 0.52,
+  "turns": 8,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opuslow-6-3",
+  "seconds": 57,
+  "cost_usd": 0.55,
+  "turns": 8,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opuslow-8-1",
+  "seconds": 56,
+  "cost_usd": 0.52,
+  "turns": 8,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opuslow-8-2",
+  "seconds": 66,
+  "cost_usd": 0.56,
+  "turns": 6,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opuslow-8-3",
+  "seconds": 61,
+  "cost_usd": 0.53,
+  "turns": 6,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opusmed-6-1",
+  "seconds": 62,
+  "cost_usd": 0.57,
+  "turns": 8,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opusmed-6-2",
+  "seconds": 71,
+  "cost_usd": 0.61,
+  "turns": 8,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opusmed-6-3",
+  "seconds": 74,
+  "cost_usd": 0.62,
+  "turns": 9,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opusmed-8-1",
+  "seconds": 61,
+  "cost_usd": 0.56,
+  "turns": 6,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opusmed-8-2",
+  "seconds": 69,
+  "cost_usd": 0.58,
+  "turns": 8,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "opusmed-8-3",
+  "seconds": 66,
+  "cost_usd": 0.57,
+  "turns": 8,
+  "model": "claude-opus-5-6"
+ },
+ {
+  "run": "pardesign-6-1",
+  "seconds": 126,
+  "cost_usd": 1.48,
+  "turns": 8,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "pardesign-6-2",
+  "seconds": 114,
+  "cost_usd": 1.37,
+  "turns": 6,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "pardesign-6-3",
+  "seconds": 146,
+  "cost_usd": 1.55,
+  "turns": 19,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "pardesign-8-1",
+  "seconds": 145,
+  "cost_usd": 1.49,
+  "turns": 8,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "pardesign-8-2",
+  "seconds": 113,
+  "cost_usd": 1.34,
+  "turns": 8,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "pardesign-8-3",
+  "seconds": 124,
+  "cost_usd": 1.39,
+  "turns": 7,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "parfacts-6-1",
+  "seconds": 139,
+  "cost_usd": 1.56,
+  "turns": 8,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "parfacts-6-2",
+  "seconds": 123,
+  "cost_usd": 1.48,
+  "turns": 7,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "parfacts-6-3",
+  "seconds": 134,
+  "cost_usd": 1.36,
+  "turns": 8,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "parfacts-8-1",
+  "seconds": 118,
+  "cost_usd": 1.47,
+  "turns": 9,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "parfacts-8-2",
+  "seconds": 116,
+  "cost_usd": 1.41,
+  "turns": 7,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "parfacts-8-3",
+  "seconds": 137,
+  "cost_usd": 1.53,
+  "turns": 8,
+  "model": "claude-fable-5-2"
+ },
+ {
+  "run": "sonnet-6-1",
+  "seconds": 56,
+  "cost_usd": 0.31,
+  "turns": 6,
+  "model": "claude-sonnet-5-6"
+ },
+ {
+  "run": "sonnet-6-2",
+  "seconds": 64,
+  "cost_usd": 0.33,
+  "turns": 6,
+  "model": "claude-sonnet-5-6"
+ },
+ {
+  "run": "sonnet-6-3",
+  "seconds": 60,
+  "cost_usd": 0.31,
+  "turns": 10,
+  "model": "claude-sonnet-5-6"
+ },
+ {
+  "run": "sonnet-8-1",
+  "seconds": 61,
+  "cost_usd": 0.32,
+  "turns": 6,
+  "model": "claude-sonnet-5-6"
+ },
+ {
+  "run": "sonnet-8-2",
+  "seconds": 56,
+  "cost_usd": 0.29,
+  "turns": 7,
+  "model": "claude-sonnet-5-6"
+ },
+ {
+  "run": "sonnet-8-3",
+  "seconds": 53,
+  "cost_usd": 0.28,
+  "turns": 6,
+  "model": "claude-sonnet-5-6"
+ }
+]
