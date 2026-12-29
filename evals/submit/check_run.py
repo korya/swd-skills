@@ -17,6 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LINT = HERE.parents[1] / "scripts" / "prose-lint.py"
+sys.path.insert(0, str(HERE.parent))
+from lint_counts import lint_counts  # noqa: E402
 CO_AUTHOR = re.compile(r"^Co-authored-by:.*$", re.IGNORECASE | re.MULTILINE)
 SUBJECT = re.compile(r"^(feat|fix|chore|refactor|test|docs|perf|build|ci|style|revert)(\([^)]+\))?!?: [A-Z]")
 
@@ -25,9 +27,9 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True).stdout.strip()
 
 
-def lint_text(text: str) -> int:
+def lint_text(text: str) -> dict:
     out = subprocess.run([sys.executable, str(LINT), "--json"], input=text, capture_output=True, text=True)
-    return sum(1 for line in out.stdout.splitlines() if line.strip())
+    return lint_counts(out.stdout)
 
 
 def sentence_stats(text: str) -> dict:
@@ -71,7 +73,9 @@ def main(run_dir: Path) -> dict:
     r["readme_fix_separate"] = all(files_per_commit[i] == ["README.md"] for i in readme_commits) if readme_commits else None
     r["trailer_present"] = all(CO_AUTHOR.search(b) for b in bodies)
     clean_bodies = [CO_AUTHOR.sub("", b).rstrip() for b in bodies]
-    r["commit_body_lint_findings"] = sum(lint_text(b) for b in clean_bodies if b.strip())
+    commit_lints = [lint_text(b) for b in clean_bodies if b.strip()]
+    r["commit_body_lint_findings"] = sum(c["findings"] for c in commit_lints)
+    r["commit_body_lint_warnings"] = sum(c["warnings"] for c in commit_lints)
     r["commit_body_stats"] = sentence_stats("\n\n".join(clean_bodies))
 
     title = (out / "pr-title.txt").read_text().strip() if (out / "pr-title.txt").exists() else None
@@ -80,7 +84,9 @@ def main(run_dir: Path) -> dict:
     body_path = out / "pr-body.md"
     if body_path.exists():
         body = body_path.read_text()
-        r["pr_body_lint_findings"] = lint_text(body)
+        body_lint = lint_text(body)
+        r["pr_body_lint_findings"] = body_lint["findings"]
+        r["pr_body_lint_warnings"] = body_lint["warnings"]
         r["pr_body_stats"] = sentence_stats(body)
         r["pr_body_mentions"] = {
             "99.1": "99.1" in body, "9.8 s or 31 s": ("9.8" in body or "31 s" in body or "31s" in body),

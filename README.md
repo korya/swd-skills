@@ -160,7 +160,7 @@ python3 -m unittest discover -s tests
 python3 scripts/prose-lint.py --strict README.md assets skills
 ```
 
-The validator checks both manifests and every skill. The tests cover validation, prose lint, the guard hook and Git leases against a temporary remote. The linter checks the README, the assets, and the skills against the writing rules. CI runs all three. It also runs each host's own validator, and a lint of the skills against the Agent Skills spec.
+The validator checks both manifests and every skill. The tests cover validation, prose lint, the guard hook, the eval graders' lint counts, and Git leases against a temporary remote. The linter checks the README, the assets, and the skills against the writing rules. CI runs all three. It also runs each host's own validator, and a lint of the skills against the Agent Skills spec.
 
 Codex loads at most 8,000 bytes of a `SKILL.md`, frontmatter included, and drops the rest without a warning. It also cuts a description past 1,024 characters in its catalog ([#10](https://github.com/korya/swd-skills/issues/10)). The validator prints each skill's budget, warns from 90% of a limit, and fails the build past it. Keep `SKILL.md` a skeleton of steps, and put the depth into `references/` files that the skill reads at the step that needs them.
 
@@ -189,7 +189,7 @@ assets/
 scripts/
   validate.py        # manifest and budget checks, run by CI on every push
   prose-lint.py      # mechanical check of the writing rules, run by CI on skills and assets
-tests/               # validator, linter, guard hook and Git workflow tests
+tests/               # validator, linter, guard hook, eval grader and Git workflow tests
 evals/               # per-skill eval fixtures and benchmarks, in the skill-creator format
 LICENSE              # AGPL-3.0-or-later
 ```

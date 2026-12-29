@@ -17,6 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LINT = HERE.parents[1] / "scripts" / "prose-lint.py"
+sys.path.insert(0, str(HERE.parent))
+from lint_counts import lint_counts  # noqa: E402
 
 REQUIRED = [
     "AGENTS.md", "docs/README.md", "docs/architecture.md", "docs/guidelines.md",
@@ -29,9 +31,9 @@ TESTABLE = re.compile(r"\*\*Testable:?\*\*", re.I)
 IMPL_WORDS = re.compile(r"\b(TicketService|EventStore|due_at|\w+\.py|def |class )\b")
 
 
-def lint_findings(path: Path) -> int:
+def lint(path: Path) -> dict:
     out = subprocess.run([sys.executable, str(LINT), "--json", str(path)], capture_output=True, text=True)
-    return sum(1 for l in out.stdout.splitlines() if l.strip())
+    return lint_counts(out.stdout)
 
 
 def main(run_dir: Path) -> dict:
@@ -76,8 +78,10 @@ def main(run_dir: Path) -> dict:
     r["dangling_refs"] = sorted(dangling)
     ps_readme = texts.get(repo / "docs" / "product-specs" / "README.md", "")
     r["ps_readme_indexes_all_specs"] = all(p.name in ps_readme for p in specs)
-    r["lint_findings"] = {str(p.relative_to(repo)): lint_findings(p) for p in texts}
+    lints = {str(p.relative_to(repo)): lint(p) for p in texts}
+    r["lint_findings"] = {name: c["findings"] for name, c in lints.items()}
     r["lint_total"] = sum(r["lint_findings"].values())
+    r["lint_warnings_total"] = sum(c["warnings"] for c in lints.values())
 
     status = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True).stdout
     changed = [l[3:] for l in status.splitlines()]

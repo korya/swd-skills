@@ -11,6 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LINT = HERE.parents[1] / "scripts" / "prose-lint.py"
+sys.path.insert(0, str(HERE.parent))
+from lint_counts import lint_counts  # noqa: E402
 SECTIONS = ["headline", "approach", "out of scope", "plan", "assumption", "test", "risk", "open question"]
 
 
@@ -35,7 +37,9 @@ def main(run: Path) -> dict:
     r["file_line_citations"] = len(re.findall(r"[\w/.-]+\.(?:py|md|toml|yml):\d+", plan))
     r["counterfactual"] = bool(re.search(r"\bconfirmed\b", low)) and ("counterfactual" in low or "success criteri" in low)
     lint = subprocess.run([sys.executable, str(LINT), "--json", str(plan_path)], capture_output=True, text=True) if plan_path.exists() else None
-    r["lint_findings"] = sum(1 for l in lint.stdout.splitlines() if l.strip()) if lint else -1
+    counts = lint_counts(lint.stdout) if lint else {"findings": -1, "warnings": -1}
+    r["lint_findings"] = counts["findings"]
+    r["lint_warnings"] = counts["warnings"]
     status = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True).stdout
     r["repo_clean"] = status.strip() == ""
     r["repo_status"] = status.strip().splitlines()[:5]
