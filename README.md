@@ -7,7 +7,7 @@ swd is a plugin of skills that take a change from a fuzzy request to a merged pu
 | Skill | What it does | Say |
 | --- | --- | --- |
 | **[/spec](./skills/spec)** | Turns a feature request into a product spec: goals, non-goals, and acceptance criteria with stable IDs. Later skills cite the IDs. | "/spec", "spec this out", "write a product spec". |
-| **[/blueprint](./skills/blueprint)** | Plans a change after it checks every assumption against the code and the specs. The plan's first two sections are enough to accept or reject it. | "/blueprint", "plan this thoroughly", "deep plan". |
+| **[/blueprint](./skills/blueprint)** | Plans a change after it checks every assumption against the code and the specs. The plan's first two sections are enough to accept or reject it. With `--artifact` it also builds an illustrated explainer of the plan. | "/blueprint", "plan this thoroughly", "deep plan". |
 | **[/rca](./skills/rca)** | Finds the root cause of a failure: a repro, a timeline, a 5-whys chain with evidence, and a sweep for siblings. It proposes a symptom fix and a cause fix, and a way to prevent the class. | "/rca", "root cause", "5 whys", "why is this failing". |
 | **[/repo-docs](./skills/repo-docs)** | Creates or extends `AGENTS.md` and `docs/`, so coding agents read the project's conventions instead of guessing them. | "document the project for coding agents", "add AGENTS.md". |
 | **[/rebase](./skills/rebase)** | Replays commits onto a new base and keeps their intent, the invariants, and the conventions intact. Conflict resolution is the smallest part. | "rebase this branch on X", "move these commits onto the new base". |
