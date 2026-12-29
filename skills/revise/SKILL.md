@@ -43,6 +43,10 @@ Invoking `/revise` is consent for the run. The run validates, fixes accepted fin
 replies on the PR's own review threads, and re-submits to the same PR. Creating tickets,
 marking the PR ready, or force-pushing always needs fresh, explicit consent.
 
+`/revise [--verdict] <PR or feedback>`. With `--verdict`, the run is consent for steps 1 to
+3 only. It changes no file, pushes nothing, and posts nothing. A request in words, such
+as "don't change anything yet", means the same.
+
 ## Workflow
 
 1. **Gather.** Identify the PR or branch and its stated intent from the description, the
@@ -55,7 +59,11 @@ marking the PR ready, or force-pushing always needs fresh, explicit consent.
    actual code, run the cheap experiment, and open the doc the finding appeals to. Cite
    what you find.
 3. **Verdict.** Assign a verdict to each finding. Collect the NEEDS-INPUT questions, ask
-   them together as decision cards, and wait. Publish the full decision table before changing any code.
+   them together as decision cards, and wait. Publish the full decision table before
+   changing any code. With `--verdict`, stop here. Present the table per
+   `references/respond.md` § Verdict only, and wait. On the user's word, continue at step
+   4 with the same verdicts. If the branch or the feedback changed meanwhile, check them
+   again first.
 4. **Fix.** Implement ACCEPT and PARTIAL items at the root: the smallest change that
    satisfies the constraints, with no drive-bys. Commit per the `/submit` phase 2 rules.
 5. **Respond.** Read `references/respond.md` and `../../assets/writing.md` now. Reply where
@@ -78,3 +86,4 @@ marking the PR ready, or force-pushing always needs fresh, explicit consent.
 - [ ] Every reply and the report pass `prose-lint.py` with no findings.
 - [ ] Deferred items have drafted tickets. None filed without consent.
 - [ ] Branch re-submitted: checks pass, PR description still honest, CI green.
+- [ ] With `--verdict`: nothing changed, pushed, or posted before the user's word.

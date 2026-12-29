@@ -17,6 +17,14 @@ Published before code changes (step 3) and repeated in the final report:
 
 Counts up front: `2 ACCEPT, 1 PARTIAL, 3 REJECT, 1 DEFER, 1 NEEDS-INPUT`.
 
+## Verdict only
+
+With `--verdict` the user reads the table to decide, so the table must stand alone. Under
+it, give each finding two plain sentences. The first says what the problem is, in the
+user's words and not in the reviewer's shorthand. The second says what you would change,
+or why you would change nothing. Close with one line that says what a "yes" starts: the
+fixes, the replies, and the re-submission.
+
 ## Reply where the feedback lives
 
 Feedback that arrived as forge review threads is answered on those threads. The reviewer
