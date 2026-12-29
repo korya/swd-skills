@@ -49,16 +49,21 @@ at phase 0 and skips the phases already satisfied, never 5b or 6 while a PR exis
 1. **Branch.** Never commit to the default branch. Follow the repo's branch naming when
    one is documented or visible. Otherwise use `<author>-<slug>`: the git user's first
    name in lowercase, and a slug from the change.
-2. **Commit,** if phase 0 found uncommitted changes. Read `references/commits.md` and
-   `../../assets/writing.md` now. Stage by filename, and give each unrelated change its
-   own commit. Lint each message with `<plugin root>/scripts/prose-lint.py --commit`
-   before you commit.
-3. **Pre-push checks.** Format, lint, and test every area the branch touches, with the
-   repo's own commands from its agent docs, task runner, or package scripts. Fix failures
-   at the root before pushing. Then read `references/sweep.md` and run its sweep: fix the
-   statements the branch made false, and check that each new ID is free.
-4. **Push.** The first push is `git push -u origin <branch>`, then plain `git push`. Exit:
-   local `HEAD` matches `origin/<branch>`.
+2. **Commit.** Check the index and working tree for intended changes on every entry.
+   Read `references/commits.md` and `../../assets/writing.md`. Stage only the intended
+   changes and separate unrelated fixes. Lint each message with
+   `<plugin root>/scripts/prose-lint.py --commit` before committing.
+3. **Pre-push checks.** Record `git rev-parse HEAD`. Format, lint and test the affected
+   areas with the repo's commands. Isolate the commit in a clean worktree if unrelated
+   edits could affect the results. Fix failures at the root before pushing.
+   Read `references/sweep.md` and run the sweep.
+   Return to phase 2 for edits from formatting, fixes or the sweep. Check the new
+   commit again. Stop and report a recurring failure if the fix makes no progress.
+4. **Push.** Confirm that `HEAD` still equals the tested commit. Inspect the index and
+   working tree for any intended edits left out. Return to phase 2 for missing edits.
+   If the head changed, review the change and repeat the checks. Leave unrelated work
+   alone. Use `git push -u origin <branch>` the first time, then `git push`. Verify the
+   remote branch points to the exact commit that passed phase 3.
 5. **PR.** Read `references/pr-description.md` and `../../assets/writing.md` now.
    - **5a, no PR exists.** Draft the title and the body. When the branch changes anything
      rendered, read `references/screenshots.md`: screenshots are mandatory, or the body
@@ -72,8 +77,8 @@ at phase 0 and skips the phases already satisfied, never 5b or 6 while a PR exis
      changed. Not stale: state "title and body still match the branch".
 6. **CI.** Run `gh pr checks` and wait out pending checks. Never declare success with
    checks in flight. On failure, read the failing logs, find the root cause, fix it, and
-   re-enter at phase 3. Never disable a check or skip a test. Flag a failure that is
-   clearly flaky or on the infra side to the user instead of retrying it. Close with the
+   return to phase 2 to commit the fix and repeat the checks. Never disable a check or
+   skip a test. Report a flaky or infrastructure failure instead of retrying it. Give the
    status: "all N required checks green", or what failed and which commit fixed it. Then
    run `rm -f "$(git rev-parse --git-common-dir)/swd-submit"`.
 
@@ -84,7 +89,7 @@ at phase 0 and skips the phases already satisfied, never 5b or 6 while a PR exis
 - [ ] Every new commit has a Conventional subject and the applicable trailers. No
   unrelated or sensitive files staged.
 - [ ] Every commit body and the PR body pass `prose-lint.py` with no findings.
-- [ ] Format, lint, and tests passed locally before every push.
+- [ ] The remote tip matches the tested commit, including all sweep and CI fixes.
 - [ ] The sweep ran. Stale statements are fixed or flagged, and every new ID is free.
 - [ ] A draft PR exists. Each section of its description opens with its glance block.
   Rendered changes carry screenshots or a declared capture gap.
