@@ -19,7 +19,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 |---|---|---|
 | `references/stash.md` | step 0, only if the tree is dirty | the labeled stash, the restore, a conflicted pop |
 | `../../assets/writing.md` | step 7, before writing the plan | the writing rules for every text a person reads |
-| `references/push.md` | step 11 | the push with a lease, when to stop and ask, stacks |
+| `references/push.md` | steps 1 and 11 | save the remote head before rewriting, then push with a lease |
 | `references/rationalizations.md` | when tempted to skip a step | why each shortcut fails |
 
 ## Inputs
@@ -41,6 +41,7 @@ with a lease, once step 10 passes. `--no-push` stops before the push and asks.
    silently.
 1. **Three points.** State the hashes of `curr`, `old_base`, and `new_base` to the user. If
    `old_base` equals `new_base`, there is nothing to do. Say so and stop.
+   For a push, follow `references/push.md` now to save and check the remote head.
 2. **Inventory `curr`.** Per commit, record the subject, the intent, the files, and the
    spec or invariant it claims to satisfy. This is what must survive.
 3. **Inventory the delta** from `old_base` to `new_base`. Read each of these on
@@ -89,8 +90,7 @@ with a lease, once step 10 passes. `--no-push` stops before the push and asks.
     sanity check of the behavior the branch delivers. Re-read the original spec or PR
     description against the result. Check the surfaces the delta touched and `curr` did
     not. They are the easiest to break and to miss.
-11. **Push.** Read `references/push.md` now. It says when to push with a lease, and when
-    to stop and ask.
+11. **Push.** Follow `references/push.md` with the lease saved at step 1.
 12. **Report** as an inverted pyramid. The headline says succeeded, succeeded with
     adjustments, or blocked. Then the per-commit outcome, the spec or invariant deviations
     and their resolution, and what the user should still verify by hand. Run
