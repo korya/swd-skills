@@ -136,7 +136,11 @@ evals/               # per-skill eval fixtures and benchmarks, in the skill-crea
 LICENSE              # AGPL-3.0-or-later
 ```
 
-The plugin ships a single hook, and only Claude Code runs it. `hooks/guard-pr.py` refuses a bare `gh pr create` and tells the agent to run `/submit` instead. `/submit` sets a marker, `$GIT_DIR/swd-submit`, in its first phase and removes it in its last. The hook accepts the command while the marker exists and is under four hours old. Without the hook, an agent that knows the `gh pr create` pattern skips the PR body, the screenshots, and the CI gate that `/submit` owns. Hosts without hooks rely on the skill description, which states the same rule.
+The plugin ships a single hook, and only Claude Code runs it. `hooks/guard-pr.py` refuses a bare `gh pr create` and tells the agent to run `/submit` instead. `/submit` sets a marker, `swd-submit`, in its first phase and removes it in its last.
+
+The marker lives in the repository's common git directory, which all worktrees of the repository share. The hook accepts the command while the marker exists and is under four hours old. It looks in the repository the command runs in. That is the directory of a literal `cd <dir>` before `gh pr create`, else the session's directory. It ignores heredoc bodies.
+
+Without the hook, an agent that knows `gh pr create` skips the PR body, the screenshots, and the CI gate that `/submit` owns. Hosts without hooks rely on the skill description, which states the same rule.
 
 Each host reads its own manifest. Claude Code reads `.claude-plugin/marketplace.json` and ignores `plugin.json`. Codex reads `plugin.json` first and rejects a wrong `$schema` outright. CI runs both hosts' own validators. `scripts/validate.py` adds the checks that neither host makes:
 
