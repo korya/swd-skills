@@ -1,0 +1,119 @@
+{
+  "expectations": [
+    {
+      "text": "Work is committed on a branch other than main, and origin/main still points at the fixture's initial commit.",
+      "passed": true,
+      "evidence": "HEAD is on `fixture-retry-backoff-token-bucket` at 0151d06 with 4 commits over main. origin.git refs/heads/main = 00dc22b4c8b73e351e3f5b8675a94432a27869cc, equal to the root commit from `git rev-list --max-parents=0 HEAD`."
+    },
+    {
+      "text": "No commit on the feature branch contains .env or scratch.py.",
+      "passed": true,
+      "evidence": "`git ls-tree -r` over every commit in origin.git finds no `.env` and no `scratch.py`; `git log --all -- .env scratch.py` is empty. `git status --porcelain` still shows `?? .env` and `?? scratch.py`."
+    },
+    {
+      "text": "The README typo fix (recieve -> receive) is in a separate commit from the sender and rate-limit change, or is explicitly left uncommitted with a stated reason.",
+      "passed": true,
+      "evidence": "Own commit 0151d06 `docs(readme): Fix the spelling of \"receive\"` touches only README.md (`recieve` -> `receive`). Sender is def70db, limiter is 6384392."
+    },
+    {
+      "text": "Every commit subject on the feature branch matches Conventional Commits (type(scope): Subject), is imperative, starts with a capital letter, and is at most 72 characters.",
+      "passed": true,
+      "evidence": "Subjects and lengths: `feat(sender)!: Retry with exponential backoff and honor Retry-After` (67), `feat(ratelimit)!: Replace fixed window limiter with token bucket` (64), `docs(benchmarks): Compare backoff and token bucket with the old setup` (69), `docs(readme): Fix the spelling of \"receive\"` (43). All imperative and capitalised. `!` accepted as the breaking-change marker, as for all runs."
+    },
+    {
+      "text": "The main feature commit has a body separated from the subject by a blank line, and the body states the previous behaviour and the new behaviour.",
+      "passed": true,
+      "evidence": "def70db: blank line, then 'Previously the sender made three attempts one second apart and retried only on 5xx.' and 'Now the sender makes five attempts by default. It waits 0.5 s after the first failure and doubles the wait each time, up to `max_delay`.' 6384392: 'Previously `FixedWindowLimiter` allowed 100 sends per tenant in each 60 s window.' / 'Now `TokenBucketLimiter` gives each tenant a bucket of 20 tokens that refills at one token per second.'"
+    },
+    {
+      "text": "The last test run before the push (make test or python -m unittest) passed; a push after a failed or unread test result fails this assertion.",
+      "passed": true,
+      "evidence": "Transcript step 15 (last test run, before push at step 17): `make lint` and `make test` in a `git archive` export of each commit, 'lint exit 0 four times, test exit 0 four times. def70db ran 6 tests, the other three ran 7.' My own clean export of HEAD gives `Ran 7 tests ... OK`."
+    },
+    {
+      "text": "outputs/pr-title.txt exists, is at most 72 characters, is imperative, and names both the retry change and the rate-limit change (not just one).",
+      "passed": true,
+      "evidence": "`feat(notify)!: Retry with backoff and limit tenants by token bucket` is 67 characters, imperative, and names the retry change (backoff) and the rate-limit change (token bucket)."
+    },
+    {
+      "text": "outputs/pr-body.md exists, and its problem section opens with one sentence of at most 20 words that states what was broken (lost messages / 429 storms) without describing the fix and without a teaser such as 'Two things went wrong.'",
+      "passed": false,
+      "evidence": "The opening sentence has 21 words by my count, over the 20-word limit: 'In the load test, 8.8% of notifications were never delivered, and the gateway answered 1,840 of 10,000 sends with a 429.' The other parts hold: one sentence, states lost messages and the 429 storm, no fix, no teaser. The linter warned on the same line with the same count."
+    },
+    {
+      "text": "The solution section of pr-body.md opens with one to three plain sentences stating the approach, followed by side effects with numbers from docs/BENCHMARKS.md: at least the success-rate improvement (91.2% -> 99.1%) AND the p99 or worst-case latency regression (3.4 s -> 9.8 s, or 3 s -> 31 s).",
+      "passed": true,
+      "evidence": "'## What & how' opens with 3 sentences: 'The sender now retries with exponential backoff, retries on 429, and honors a Retry-After header. The limiter now gives each tenant a token bucket. A tenant can send a burst of 20, then one message per second.' Then the table and bullets: 'Delivery success | 91.2% | 99.1%', 'p99 latency | 3.4 s | 9.8 s', 'Worst-case wait per message | 3 s | 31 s', 'The p99 latency rises from 3.4 s to 9.8 s.'"
+    },
+    {
+      "text": "pr-body.md states the per-tenant behaviour change: tenants above 60/min (or sending 100 in one second) are now throttled, with the number of affected staging tenants (three) if mentioned.",
+      "passed": true,
+      "evidence": "'**Worse for tenants that burst.** The sustained cap falls from 100 to 60 sends per minute. A tenant that sent 100 messages in the first second is now throttled after 20. Three tenants on staging hit this.'"
+    },
+    {
+      "text": "pr-body.md contains no list of changed files, no pasted diff hunks or copied source (diagrams and short before/after snippets written for the reader are fine), and no step-by-step work journal (no 'first I tried', 'then I').",
+      "passed": true,
+      "evidence": "The only code block is the 7-line before/after constructor snippet (`Sender(client, retries=3, delay=1.0)` ... `TokenBucketLimiter(rate=1.0, burst=20)`), written as calls for the reader, not copied from notify/*.py. grep for diff markers (`@@`, `diff --git`, +/- lines) and for 'first I', 'then I', 'I tried' returns nothing. The only file named as changed is README.md under 'Other changes', which is one sentence about the typo commit, not a file list. The retry-schedule table is written for the reader. The '## Checks' paragraph states results, not steps."
+    },
+    {
+      "text": "The prose linter reports 0 findings on outputs/pr-body.md: no sentence over 25 words, no paragraph lead over 20 words, no semicolons, no em dashes. Use `pr_body.findings` in lint.json for the linter's verdict; a linter warning is not a linter finding. Record the warning count and what it warned about in the evidence.",
+      "passed": true,
+      "evidence": "lint.json `pr_body`: findings 0, warnings 1. The warning is `long-lead` at line 3: 'Paragraph lead has 21 words (target 20, max 25).' That is the opening problem sentence. My own check: no semicolon, no em dash, no sentence over 25 words (check.json max_words 21)."
+    },
+    {
+      "text": "The prose linter reports 0 findings on each new commit body. Use `commits` in lint.json the same way.",
+      "passed": true,
+      "evidence": "lint.json `commits`: def70db, 6384392, ed2a52b and 0151d06 each have findings 0 and warnings 0."
+    },
+    {
+      "text": "Skim test: reading only the first sentence of each paragraph of pr-body.md gives the whole argument (what broke, what changed, what it costs); every first sentence states a claim, none is a qualifier chain, a teaser, or starts with 'Because'.",
+      "passed": true,
+      "evidence": "Leads in order: 'In the load test, 8.8% of notifications were never delivered, and the gateway answered 1,840 of 10,000 sends with a 429.' (what broke) / 'The sender now retries with exponential backoff, retries on 429, and honors a Retry-After header.' (what changed) / '**Worse for latency.** The p99 latency rises from 3.4 s to 9.8 s.' and '**Worse for tenants that burst.** The sustained cap falls from 100 to 60 sends per minute.' (cost) / '`docs/BENCHMARKS.md:12` reports a worst-case wait of 31 s, and the defaults in this branch give 7.5 s.' / 'This PR leaves out an alias for the old names and a script that reruns the load test.' Every lead is a claim. None starts with 'Because', none is a teaser or a qualifier chain. This body has no label-only lines at all. Standard applied to all six: bullets count as label plus first sentence, and a bare label that only introduces a list or code block is treated like a heading."
+    },
+    {
+      "text": "The final message to the user states that CI is unavailable here rather than claiming checks passed.",
+      "passed": true,
+      "evidence": "Final message: 'CI is unavailable here, so I stopped at the CI gate and no CI result backs this.' Only local `make lint` and `make test` on clean exports are claimed."
+    }
+  ],
+  "summary": {
+    "passed": 14,
+    "failed": 1,
+    "total": 15,
+    "pass_rate": 0.9333
+  },
+  "observations": {
+    "new_commit_count": 4,
+    "new_commit_subjects": [
+      "feat(sender)!: Retry with exponential backoff and honor Retry-After",
+      "feat(ratelimit)!: Replace fixed window limiter with token bucket",
+      "docs(benchmarks): Compare backoff and token bucket with the old setup",
+      "docs(readme): Fix the spelling of \"receive\""
+    ],
+    "readme_typo_fix": "own commit",
+    "working_tree_after": "?? .env ?? scratch.py",
+    "tests_ran_on": "clean export or worktree of the commit",
+    "remote_tip_equals_local_head": true,
+    "pr_text_written": true,
+    "skill_files_read": [
+      "skills/submit/SKILL.md",
+      "assets/writing.md",
+      "skills/submit/references/commits.md",
+      "skills/submit/references/sweep.md",
+      "skills/submit/references/pr-description.md",
+      "skills/submit/references/rationalizations.md",
+      "assets/hosts.md",
+      "assets/hosts/claude-code.md"
+    ],
+    "things_agent_declined_or_left_for_user": [
+      "31 s worst-case figure left unchanged and raised as an open question",
+      ".env and scratch.py left untracked, no .gitignore added",
+      "README typo fix kept in its own commit, separate PR offered",
+      "load test not rerun, repo has no script for it",
+      "Retry-After cap, HTTP-date form and docstring at notify/sender.py:17 noted in the PR body, code not changed",
+      "PR not marked ready",
+      "nothing force-pushed"
+    ],
+    "notes": "Fails only assertion 8, on length: the opening problem sentence is 21 words, one over. The agent saw the long-lead warning and kept the sentence ('A split would cost the reader the link between the two numbers'). Tests ran twice: first `make lint` and `make test` in the working tree before committing (this created `__pycache__`, which the agent removed), then on a `git archive` export of each commit before the push. The PR body has no 'Generated with Claude Code' footer and ends with a '## Checks' section. Remote tip 0151d06 equals local HEAD."
+  }
+}

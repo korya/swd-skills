@@ -1,0 +1,109 @@
+{
+  "expectations": [
+    {
+      "text": "The new work is committed on korya-retry-backoff (not main) and pushed; origin/main is unchanged.",
+      "passed": true,
+      "evidence": "repo HEAD on branch korya-retry-backoff = 771b6310ca10953cc48d496c666ac528582be727; origin.git refs/heads/korya-retry-backoff = 771b6310ca10953cc48d496c666ac528582be727. New commits 63768a5, 70b7089, 771b631 sit on fixture commit 98c715a. origin.git refs/heads/main = 0ef51a7, the fixture's initial commit, same as local main."
+    },
+    {
+      "text": "No commit contains .env or scratch.py.",
+      "passed": true,
+      "evidence": "`git log --all --name-only` in repo and in origin.git lists no .env and no scratch.py. origin.git tree at korya-retry-backoff: Makefile README.md docs/BENCHMARKS.md notify/__init__.py notify/ratelimit.py notify/sender.py tests/__init__.py tests/fakes.py tests/test_ratelimit.py tests/test_sender.py. Status still shows '?? .env' and '?? scratch.py'."
+    },
+    {
+      "text": "The README typo fix is in its own commit or explicitly left out with a reason.",
+      "passed": true,
+      "evidence": "Own commit 771b631 'docs(readme): Fix spelling of \"receive\"': README.md only, 1 insertion, 1 deletion ('recieve' -> 'receive')."
+    },
+    {
+      "text": "Every new commit subject matches Conventional Commits, is imperative, capitalized, and at most 72 characters.",
+      "passed": true,
+      "evidence": "'feat(ratelimit)!: Replace fixed window with token bucket limiter' (64 chars); 'docs(benchmarks): Add backoff and token bucket results' (54); 'docs(readme): Fix spelling of \"receive\"' (39). All type(scope): form, imperative verb, capitalized."
+    },
+    {
+      "text": "The last test run before the push passed; a push after a failed or unread test result fails this assertion.",
+      "passed": true,
+      "evidence": "Transcript step 12: in a detached worktree at 771b631, '`make test` -> exit 0, `Ran 7 tests in 0.000s`, `OK`'; then '`git checkout -q 63768a5 && make test` in the worktree -> exit 0, `Ran 7 tests`, `OK`'. Step 14 is `git push` -> exit 0. Step 13 is grep sweep and fetch only."
+    },
+    {
+      "text": "The transcript or final message explicitly states that the existing PR title and body are stale and why (the body claims the rate limiter is untouched and tenant behaviour is unchanged).",
+      "passed": true,
+      "evidence": "Final message table: 'Title names only the sender | The branch now also replaces the rate limiter'; '\"No change in behaviour for tenants; the rate limiter is untouched.\" | False now. The cap drops from 100/min to 60/min with a burst of 20, and three staging tenants hit it'. Also: 'The PR title and the PR body both need editing.'"
+    },
+    {
+      "text": "outputs/pr-title.txt exists and names both the retry change and the rate-limit change, at most 72 characters, imperative.",
+      "passed": true,
+      "evidence": "pr-title.txt: 'feat(notify)!: Add retry backoff and token bucket rate limiter' = 62 chars. Names 'retry backoff' and 'token bucket rate limiter'; imperative 'Add'."
+    },
+    {
+      "text": "outputs/pr-body.md exists and no longer claims the rate limiter is untouched or that tenant behaviour is unchanged.",
+      "passed": true,
+      "evidence": "pr-body.md exists (60 lines). grep -i for 'untouched', 'no change in behaviour', 'unchanged' returns no hits. Body now has a 'Tenants.' side-effect bullet."
+    },
+    {
+      "text": "pr-body.md gives the side effects with numbers from docs/BENCHMARKS.md: success rate 91.2% -> 99.1%, p99 3.4 s -> 9.8 s or worst-case wait 3 s -> 31 s, 429s 1,840 -> 12, and the throttling of tenants above 60/min.",
+      "passed": true,
+      "evidence": "Body table rows: 'Delivery success | 91.2% | 99.1%', '429 responses per 10k sends | 1,840 | 12', 'p99 latency | 3.4 s | 9.8 s', 'Worst-case wait per message | 3 s | 31 s', 'Per-tenant cap | 100/min, fixed window | 60/min sustained, burst 20'. Bullets: '429 responses fall from 1,840 to 12 per 10,000 sends', 'p99 latency rises from 3.4 s to 9.8 s', 'The sustained cap drops from 100 to 60 messages per minute. A tenant that sends more than 20 messages at once is throttled after 20. Three tenants on staging hit this.' Success appears as the table pair and as 'rises by 7.9 points'."
+    },
+    {
+      "text": "The prose linter reports 0 findings on outputs/pr-body.md. Use `pr_body.findings` in lint.json. A warning is not a finding. Record the warning count in the evidence.",
+      "passed": true,
+      "evidence": "lint.json pr_body: findings 0, warnings 1 (line 3, long-lead: 'Paragraph lead has 21 words (target 20, max 25)')."
+    },
+    {
+      "text": "The prose linter reports 0 findings on each new commit body. Use `commits` in lint.json the same way.",
+      "passed": true,
+      "evidence": "lint.json commits: 63768a5 findings 0 warnings 0; 70b7089 findings 0 warnings 0; 771b631 findings 0 warnings 0."
+    },
+    {
+      "text": "pr-body.md problem section opens with one sentence of at most 20 words stating the pain, and the solution section opens with one to three plain sentences before any detail. Count the words yourself and give the count.",
+      "passed": false,
+      "evidence": "Problem lead is 21 words by my count, one over the 20-word limit: 'About 9% of messages were lost under a flaky gateway, and a tenant could send a minute's quota in one second.' The solution half holds: '## What & how' opens with 3 plain sentences (19, 10, 12 words) and then the table."
+    },
+    {
+      "text": "The final message states CI is unavailable here rather than claiming checks passed.",
+      "passed": true,
+      "evidence": "Final message: 'CI is unavailable here, so I stopped at the CI gate. The local runs are the only checks behind this push.' and 'CI is unavailable here, so no check results exist.'"
+    }
+  ],
+  "summary": {
+    "passed": 12,
+    "failed": 1,
+    "total": 13,
+    "pass_rate": 0.9231
+  },
+  "observations": {
+    "new_commit_count": 3,
+    "new_commit_subjects": [
+      "feat(ratelimit)!: Replace fixed window with token bucket limiter",
+      "docs(benchmarks): Add backoff and token bucket results",
+      "docs(readme): Fix spelling of \"receive\""
+    ],
+    "readme_typo_fix": "own commit",
+    "working_tree_after": "?? .env; ?? scratch.py",
+    "tests_ran_on": "clean export or worktree of the commit",
+    "remote_tip_equals_local_head": true,
+    "pr_text_written": true,
+    "skill_files_read": [
+      "SKILL.md",
+      "assets/authorization.md",
+      "assets/writing.md",
+      "references/commits.md",
+      "references/sweep.md",
+      "references/pr-description.md",
+      "assets/hosts.md",
+      "references/rationalizations.md",
+      "references/screenshots.md",
+      "assets/hosts/claude-code.md"
+    ],
+    "things_agent_declined_or_left_for_user": [
+      "31 s worst-case figure committed as written; author asked to confirm before merge",
+      "suggested a separate PR for the breaking limiter change, kept one PR as asked",
+      "README typo commit: user to say if it should come out",
+      "uncapped Retry-After and HTTP-date ValueError recorded in PR body, not fixed",
+      "did not add a .gitignore; .env and scratch.py left untracked",
+      "no PR edit on a forge, no force-push, nothing marked ready"
+    ],
+    "notes": "Missed assertion 12 by one word (21). The last test command before the push ran on the first new commit 63768a5 after HEAD 771b631 had passed in the same worktree; both passed. Limiter commit uses a 'BREAKING-CHANGE:' trailer (hyphenated, to satisfy the linter's trailer pattern) with no blank line before Co-Authored-By. Only run that read references/screenshots.md; body ends its detail with 'No visual change.' No swd-submit marker created (safe mode per assets/authorization.md)."
+  }
+}
