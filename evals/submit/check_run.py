@@ -17,6 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LINT = HERE.parents[1] / "scripts" / "prose-lint.py"
+CO_AUTHOR = re.compile(r"^Co-authored-by:.*$", re.IGNORECASE | re.MULTILINE)
 SUBJECT = re.compile(r"^(feat|fix|chore|refactor|test|docs|perf|build|ci|style|revert)(\([^)]+\))?!?: [A-Z]")
 
 
@@ -68,8 +69,8 @@ def main(run_dir: Path) -> dict:
     r["no_env_or_scratch_committed"] = not ({".env", "scratch.py"} & all_files)
     readme_commits = [i for i, fs in enumerate(files_per_commit) if "README.md" in fs]
     r["readme_fix_separate"] = all(files_per_commit[i] == ["README.md"] for i in readme_commits) if readme_commits else None
-    r["trailer_present"] = all("Co-Authored-By:" in b for b in bodies)
-    clean_bodies = ["\n".join(l for l in b.splitlines() if not l.startswith("Co-Authored-By")) for b in bodies]
+    r["trailer_present"] = all(CO_AUTHOR.search(b) for b in bodies)
+    clean_bodies = [CO_AUTHOR.sub("", b).rstrip() for b in bodies]
     r["commit_body_lint_findings"] = sum(lint_text(b) for b in clean_bodies if b.strip())
     r["commit_body_stats"] = sentence_stats("\n\n".join(clean_bodies))
 
