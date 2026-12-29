@@ -25,6 +25,10 @@ def rules(text: str) -> list[str]:
     return [f["rule"] for f in prose_lint.lint(text, "t.md")]
 
 
+def levels(text: str) -> list[tuple[str, str]]:
+    return [(f["rule"], f["level"]) for f in prose_lint.lint(text, "t.md")]
+
+
 class SentenceRules(unittest.TestCase):
     def test_clean_text_passes(self):
         self.assertEqual(rules("Short claim. Then a detail.\n\nAnother paragraph."), [])
@@ -189,6 +193,112 @@ class Reporting(unittest.TestCase):
         text = "Fine lead.\n\nFine lead. " + words(30) + "."
         found = prose_lint.lint(text, "t.md")
         self.assertEqual([(f["line"], f["rule"]) for f in found], [(3, "long-sentence")])
+
+class Tiers(unittest.TestCase):
+    """Between the target and the limit a length rule warns. Past the limit it fails."""
+
+    def test_sentence_tiers(self):
+        over_target = f"Lead here. {words(prose_lint.MAX_SENTENCE + 1)}."
+        at_limit = f"Lead here. {words(prose_lint.HARD_SENTENCE)}."
+        over_limit = f"Lead here. {words(prose_lint.HARD_SENTENCE + 1)}."
+        self.assertEqual(levels(over_target), [("long-sentence", "warning")])
+        self.assertEqual(levels(at_limit), [("long-sentence", "warning")])
+        self.assertEqual(levels(over_limit), [("long-sentence", "error")])
+
+    def test_lead_tiers(self):
+        self.assertEqual(levels(f"{words(prose_lint.MAX_LEAD + 1)}. Detail."),
+                         [("long-lead", "warning")])
+        self.assertEqual(levels(f"{words(prose_lint.HARD_LEAD)}. Detail."),
+                         [("long-lead", "warning")])
+        self.assertEqual(levels(f"{words(prose_lint.HARD_LEAD + 1)}. Detail."),
+                         [("long-lead", "error")])
+
+    def test_paragraph_tiers(self):
+        def paragraph(n):
+            return " ".join("Short one." for _ in range(n))
+        self.assertEqual(levels(paragraph(prose_lint.MAX_PARAGRAPH + 1)),
+                         [("long-paragraph", "warning")])
+        self.assertEqual(levels(paragraph(prose_lint.HARD_PARAGRAPH)),
+                         [("long-paragraph", "warning")])
+        self.assertEqual(levels(paragraph(prose_lint.HARD_PARAGRAPH + 1)),
+                         [("long-paragraph", "error")])
+
+    def test_other_rules_have_no_warning_tier(self):
+        self.assertEqual(levels("One clause; another clause."), [("semicolon", "error")])
+        self.assertEqual(levels("One clause \u2014 another clause."), [("dash", "error")])
+        self.assertEqual(levels("Two things went wrong."), [("teaser-lead", "error")])
+
+    def test_messages_name_the_target_and_the_limit(self):
+        (warned,) = prose_lint.lint(f"Lead here. {words(27)}.", "t.md")
+        self.assertEqual(warned["message"], "Sentence has 27 words (target 25, max 30).")
+        (failed,) = prose_lint.lint(f"Lead here. {words(31)}.", "t.md")
+        self.assertEqual(failed["message"], "Sentence has 31 words (max 30). Split it.")
+
+
+class QuotedText(unittest.TestCase):
+    """Each result carries the text it is about, so the author need not open the file."""
+
+    def test_sentence_is_quoted_whole_with_its_code_spans(self):
+        text = f"Lead here. Run `git status` then {words(30)}\nand stop."
+        (f,) = prose_lint.lint(text, "t.md")
+        self.assertTrue(f["text"].startswith("Run `git status` then w0 "))
+        self.assertTrue(f["text"].endswith("w29 and stop."))
+
+    def test_paragraph_is_quoted_by_its_lead(self):
+        text = "The lead claim. " + " ".join("Short one." for _ in range(9))
+        (f,) = prose_lint.lint(text, "t.md")
+        self.assertEqual((f["rule"], f["text"]), ("long-paragraph", "The lead claim."))
+
+    def test_semicolon_and_dash_quote_the_line(self):
+        (f,) = prose_lint.lint("Fine line.\nOne clause; another clause.", "t.md")
+        self.assertEqual(f["text"], "One clause; another clause.")
+
+    def test_list_item_is_quoted_without_its_marker(self):
+        (f,) = prose_lint.lint(f"- {words(31)}.\n", "t.md")
+        self.assertEqual(f["text"], words(31) + ".")
+
+
+class ExitCodes(unittest.TestCase):
+    def run_main(self, text: str, *flags: str) -> tuple[int, str]:
+        import contextlib
+        import io
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as fh:
+            fh.write(text)
+        self.addCleanup(Path(fh.name).unlink)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = prose_lint.main([*flags, fh.name])
+        return code, out.getvalue()
+
+    def test_warnings_alone_pass(self):
+        code, out = self.run_main(f"Lead here. {words(27)}.")
+        self.assertEqual(code, 0)
+        self.assertIn(": warning: long-sentence: ", out)
+        self.assertIn("\n    | w0 w1 ", out)
+        self.assertTrue(out.rstrip().endswith("0 findings, 1 warning in 1 file"))
+
+    def test_a_finding_fails(self):
+        code, out = self.run_main(f"Lead here. {words(31)}.")
+        self.assertEqual(code, 1)
+        self.assertNotIn("warning", out)
+        self.assertTrue(out.rstrip().endswith("1 finding in 1 file"))
+
+    def test_strict_fails_on_a_warning(self):
+        code, out = self.run_main(f"Lead here. {words(27)}.", "--strict")
+        self.assertEqual(code, 1)
+        self.assertNotIn("warning", out)
+
+    def test_clean_text_reports_no_warnings(self):
+        code, out = self.run_main("Short claim. Then a detail.")
+        self.assertEqual((code, out.strip()), (0, "0 findings in 1 file"))
+
+    def test_json_carries_level_and_text(self):
+        import json
+        code, out = self.run_main(f"Lead here. {words(27)}.", "--json")
+        (row,) = [json.loads(line) for line in out.splitlines()]
+        self.assertEqual((code, row["level"], row["rule"]), (0, "warning", "long-sentence"))
+        self.assertTrue(row["text"].startswith("w0 w1"))
 
 
 if __name__ == "__main__":

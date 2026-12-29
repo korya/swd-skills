@@ -149,6 +149,6 @@ Each host reads its own manifest. Claude Code reads `.claude-plugin/marketplace.
 - no skill names a host-specific tool
 - every `SKILL.md` fits Codex's budget
 
-`assets/writing.md` holds the writing rules for every skill and every document a skill writes. The claim comes first, sentences stay short, and each concept has one term. `scripts/prose-lint.py` checks the mechanical half of those rules, and CI runs it on the skills and the rule file. Each skill has an eval under `evals/` that measures a rewrite against the previous version.
+`assets/writing.md` holds the writing rules for every skill and every document a skill writes. The claim comes first, sentences stay short, and each concept has one term. `scripts/prose-lint.py` checks the mechanical half of those rules. It warns when a text is over a length rule and fails only past a wider limit. CI runs it with `--strict` on the skills and the rule file, so the plugin's own text meets the rules exactly. Each skill has an eval under `evals/` that measures a rewrite against the previous version.
 
 `assets/cold-read.md` holds the cold read. Before `/spec` or `/blueprint` presents its document, one subagent with a fresh context reads the document and the repo. The subagent paraphrases the document first, then checks every claim against the code. The author gives each finding a verdict and fixes the document.

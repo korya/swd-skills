@@ -4,15 +4,25 @@
 The skills run it on every text a person will read before that text leaves the skill:
 commit bodies, PR descriptions, reports, specs. CI runs it on the skills' own files.
 
-Rules (all hard, exit 1 on any finding):
+Rules. A finding fails the run (exit 1). A warning is printed and does not.
 
-  long-sentence   a sentence over MAX_SENTENCE words
-  long-lead       the first sentence of a paragraph over MAX_LEAD words
-  long-paragraph  a paragraph with more than MAX_PARAGRAPH sentences
+  long-sentence   a sentence over MAX_SENTENCE words warns, over HARD_SENTENCE fails
+  long-lead       the first sentence of a paragraph: over MAX_LEAD words warns, over
+                  HARD_LEAD fails
+  long-paragraph  a paragraph over MAX_PARAGRAPH sentences warns, over HARD_PARAGRAPH fails
   teaser-lead     a paragraph lead that announces content instead of stating it: a count of
                   unnamed things, a method without its result, or a pointer to a table
   semicolon       any semicolon outside code
   dash            an em dash, a spaced en dash, or a spaced double hyphen outside code
+
+The length rules have two tiers because a hard target costs more than it buys. In six weeks
+of use, 45% of the length failures were over the target by one or two words, and each one
+cost a rewrite and a second run. The target stays the rule the author aims at. The limit is
+where the linter stops the text.
+
+Every finding and warning prints the text it is about on the next line, so the author can
+fix it without opening the file. --strict turns warnings into findings. CI uses it on the
+skills' own text.
 
 With --commit the input is a git commit message: the first line must be a Conventional
 Commits subject of at most 72 characters (type(scope): Subject, capitalized, no trailing
@@ -29,7 +39,8 @@ danyuchn/asd-ste100-skill's ste-lint.py (MIT).
 Usage:
     prose-lint.py FILE [FILE ...]     exit 1 when any rule fires
     echo "text" | prose-lint.py       lint stdin
-    prose-lint.py --json FILE         one JSON object per finding
+    prose-lint.py --json FILE         one JSON object per finding or warning
+    prose-lint.py --strict FILE       warnings fail the run too
     prose-lint.py --commit MSGFILE    lint a commit message (subject rules + body prose)
 """
 
@@ -41,9 +52,11 @@ import re
 import sys
 from pathlib import Path
 
-MAX_SENTENCE = 25
-MAX_LEAD = 20
-MAX_PARAGRAPH = 6
+# The target the author aims at, and the limit where the run fails. Between the two the
+# linter warns.
+MAX_SENTENCE, HARD_SENTENCE = 25, 30
+MAX_LEAD, HARD_LEAD = 20, 25
+MAX_PARAGRAPH, HARD_PARAGRAPH = 6, 8
 
 CODE_FENCE = re.compile(r"^ {0,3}(```|~~~)")
 INLINE_CODE = re.compile(r"`[^`\n]*`")
@@ -135,20 +148,25 @@ class Block:
 
     def __init__(self, kind: str) -> None:
         self.kind = kind  # "paragraph" or "item"
-        self.pieces: list[tuple[int, str]] = []  # (lineno, text)
+        self.pieces: list[tuple[int, str, str]] = []  # (lineno, masked text, raw text)
 
-    def add(self, lineno: int, text: str) -> None:
-        if text.strip():
-            self.pieces.append((lineno, text.strip()))
+    def add(self, lineno: int, text: str, raw: str) -> None:
+        """Add one source line. `text` is `raw` after mask(), so the two align by offset."""
+        if not text.strip():
+            return
+        left = len(raw) - len(raw.lstrip())
+        right = len(raw.rstrip())
+        self.pieces.append((lineno, text[left:right], raw[left:right]))
 
     def findings(self, filename: str) -> list[dict]:
         if not self.pieces:
             return []
         offsets, pos = [], 0
-        for _, text in self.pieces:
+        for _, text, _ in self.pieces:
             offsets.append(pos)
             pos += len(text) + 1
-        joined = " ".join(text for _, text in self.pieces)
+        joined = " ".join(text for _, text, _ in self.pieces)
+        shown = " ".join(raw for _, _, raw in self.pieces)
         spans = sentences(joined)
         out = []
 
@@ -156,29 +174,46 @@ class Block:
             idx = max(i for i, o in enumerate(offsets) if o <= offset)
             return self.pieces[idx][0]
 
+        def sized(n: int, unit: str, target: int, limit: int, what: str,
+                  advice: str) -> tuple[str, str]:
+            """Level and message for a count over its target: a warning up to the limit."""
+            if n > limit:
+                return "error", f"{what} has {n} {unit} (max {limit}). {advice}"
+            return "warning", f"{what} has {n} {unit} (target {target}, max {limit})."
+
+        def quote(span: tuple[int, int]) -> str:
+            return " ".join(shown[span[0]:span[1]].split())
+
         for i, (start, end) in enumerate(spans):
             n = count_words(joined[start:end])
+            text = quote((start, end))
             if i == 0 and self.kind == "paragraph":
                 lead = joined[start:end].strip()
                 message = next((m for p, m in TEASERS if p.search(lead)), None)
                 if message:
-                    out.append(finding(filename, line_of(start), "teaser-lead", message))
+                    out.append(finding(filename, line_of(start), "teaser-lead", message, text))
             if i == 0 and self.kind == "paragraph" and n > MAX_LEAD:
-                out.append(finding(filename, line_of(start), "long-lead",
-                                   f"Paragraph lead has {n} words (max {MAX_LEAD}). "
-                                   "State the claim first, unfold it after."))
+                level, message = sized(n, "words", MAX_LEAD, HARD_LEAD, "Paragraph lead",
+                                       "State the claim first, unfold it after.")
+                out.append(finding(filename, line_of(start), "long-lead", message, text, level))
             elif n > MAX_SENTENCE:
-                out.append(finding(filename, line_of(start), "long-sentence",
-                                   f"Sentence has {n} words (max {MAX_SENTENCE}). Split it."))
+                level, message = sized(n, "words", MAX_SENTENCE, HARD_SENTENCE, "Sentence",
+                                       "Split it.")
+                out.append(finding(filename, line_of(start), "long-sentence", message, text,
+                                   level))
         if self.kind == "paragraph" and len(spans) > MAX_PARAGRAPH:
-            out.append(finding(filename, self.pieces[0][0], "long-paragraph",
-                               f"Paragraph has {len(spans)} sentences (max {MAX_PARAGRAPH}). "
-                               "One topic per paragraph."))
+            level, message = sized(len(spans), "sentences", MAX_PARAGRAPH, HARD_PARAGRAPH,
+                                   "Paragraph", "One topic per paragraph.")
+            out.append(finding(filename, self.pieces[0][0], "long-paragraph", message,
+                               quote(spans[0]), level))
         return out
 
 
-def finding(filename: str, line: int, rule: str, message: str) -> dict:
-    return {"file": filename, "line": line, "rule": rule, "message": message}
+def finding(filename: str, line: int, rule: str, message: str, text: str = "",
+            level: str = "error") -> dict:
+    """One result. `level` is "error" for a finding that fails the run, else "warning"."""
+    return {"file": filename, "line": line, "rule": rule, "level": level,
+            "message": message, "text": text}
 
 
 def lint(text: str, filename: str = "<stdin>") -> list[dict]:
@@ -224,20 +259,21 @@ def lint(text: str, filename: str = "<stdin>") -> list[dict]:
         line = mask(raw)
         for m in SEMICOLON.finditer(line):
             out.append(finding(filename, lineno, "semicolon",
-                               "Semicolon. Split into two sentences."))
+                               "Semicolon. Split into two sentences.", stripped))
         for m in DASH.finditer(line):
             out.append(finding(filename, lineno, "dash",
-                               "Dash used to join clauses. Split the sentence or use a comma."))
+                               "Dash used to join clauses. Split the sentence or use a comma.",
+                               stripped))
 
         item = LIST_ITEM.match(line)
         if item:
             flush()
             block = Block("item")
-            block.add(lineno, line[item.end():])
+            block.add(lineno, line[item.end():], raw[item.end():])
             continue
         if block is None:
             block = Block("paragraph")
-        block.add(lineno, line)
+        block.add(lineno, line, raw)
     flush()
     out.sort(key=lambda f: (f["line"], f["rule"]))
     return out
@@ -270,7 +306,10 @@ def lint_commit(text: str, filename: str = "<stdin>") -> list[dict]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", help="Markdown files; stdin when omitted")
-    parser.add_argument("--json", action="store_true", help="emit one JSON object per finding")
+    parser.add_argument("--json", action="store_true",
+                        help="emit one JSON object per finding or warning")
+    parser.add_argument("--strict", action="store_true",
+                        help="treat warnings as findings: the targets become the limits")
     parser.add_argument("--commit", action="store_true",
                         help="treat each input as a git commit message")
     args = parser.parse_args(argv)
@@ -291,15 +330,28 @@ def main(argv: list[str]) -> int:
     for name, text in sources:
         findings.extend(lint_commit(text, name) if args.commit else lint(text, name))
 
+    if args.strict:
+        for f in findings:
+            f["level"] = "error"
+    errors = sum(1 for f in findings if f["level"] == "error")
+    warnings = len(findings) - errors
+
     for f in findings:
         if args.json:
             print(json.dumps(f))
-        else:
-            print(f"{f['file']}:{f['line']}: {f['rule']}: {f['message']}")
+            continue
+        tag = "warning: " if f["level"] == "warning" else ""
+        print(f"{f['file']}:{f['line']}: {tag}{f['rule']}: {f['message']}")
+        if f["text"]:
+            print(f"    | {f['text']}")
     if not args.json:
-        n = len(findings)
-        print(f"{n} finding{'s' if n != 1 else ''} in {len(sources)} file{'s' if len(sources) != 1 else ''}")
-    return 1 if findings else 0
+        def plural(n: int, word: str) -> str:
+            return f"{n} {word}{'' if n == 1 else 's'}"
+        summary = plural(errors, "finding")
+        if warnings:
+            summary += f", {plural(warnings, 'warning')}"
+        print(f"{summary} in {plural(len(sources), 'file')}")
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
