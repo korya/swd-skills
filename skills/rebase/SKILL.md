@@ -19,6 +19,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 |---|---|---|
 | `references/stash.md` | step 0, only if the tree is dirty | the labeled stash, the restore, a conflicted pop |
 | `../../assets/writing.md` | step 7, before writing the plan | the writing rules for every text a person reads |
+| `references/push.md` | step 11 | the push with a lease, when to stop and ask, stacks |
 | `references/rationalizations.md` | when tempted to skip a step | why each shortcut fails |
 
 ## Inputs
@@ -29,6 +30,9 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 - `new_base`: the target. Default: `master` or `main`. Confirm with the user.
 
 If any is ambiguous, ask. A wrong base silently invalidates the whole analysis.
+
+`/rebase [--no-push] [<target>]`. Invoking it is consent to force-push the rebased branch
+with a lease, once step 10 passes. `--no-push` stops before the push and asks.
 
 ## Workflow
 
@@ -70,8 +74,8 @@ If any is ambiguous, ask. A wrong base silently invalidates the whole analysis.
    non-trivial rebase gets three passes: assumptions, spec and architecture, edge cases.
 7. **Present the plan.** Read `../../assets/writing.md` now. Per commit: replay, replay
    with edits, drop, split, or new commit, with the files and changes for each edit. Ask
-   the open questions now, not mid-rebase. Wait for approval unless in auto mode and the
-   rebase is low-risk.
+   the open questions now, not mid-rebase. Name the push: the branch, its PR, and any
+   branch stacked on it. Wait for approval unless in auto mode and the rebase is low-risk.
 8. **Execute commit by commit.**
    - Resolve each conflict by reading both sides. Never `-X theirs` or `-X ours`.
    - An edit that preserves a commit's intent goes into that commit. A new fix found
@@ -85,7 +89,9 @@ If any is ambiguous, ask. A wrong base silently invalidates the whole analysis.
     sanity check of the behavior the branch delivers. Re-read the original spec or PR
     description against the result. Check the surfaces the delta touched and `curr` did
     not. They are the easiest to break and to miss.
-11. **Report** as an inverted pyramid. The headline says succeeded, succeeded with
+11. **Push.** Read `references/push.md` now. It says when to push with a lease, and when
+    to stop and ask.
+12. **Report** as an inverted pyramid. The headline says succeeded, succeeded with
     adjustments, or blocked. Then the per-commit outcome, the spec or invariant deviations
     and their resolution, and what the user should still verify by hand. Run
     `<plugin root>/scripts/prose-lint.py` on the report and fix every finding.
@@ -107,4 +113,5 @@ step that produces it.
   note.
 - [ ] The original acceptance criteria are still met. The surfaces the delta touched and
   `curr` did not were checked, and "nothing broken there" is a finding.
+- [ ] The branch was pushed with a lease after step 10 passed, or the user was asked.
 - [ ] The report passes `prose-lint.py` with no findings.
