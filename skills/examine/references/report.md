@@ -149,4 +149,6 @@ Each item needs evidence: a quote from the diff, a doc path, or a CI line.
   checked against.
 - [ ] The report follows the template and passes `prose-lint.py` with no findings.
 - [ ] The primary checkout matches the recorded baseline. Experiments are cleaned up.
-  Nothing was pushed, posted, or triggered without the user's request.
+  Nothing was pushed or triggered without the user's request.
+- [ ] The report is posted on the PR as one comment, or `--no-post` or a target that is
+  not a PR kept it local.

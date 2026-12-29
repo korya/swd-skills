@@ -47,9 +47,9 @@ marking the PR ready, or force-pushing always needs fresh, explicit consent.
 
 1. **Gather.** Identify the PR or branch and its stated intent from the description, the
    linked issue, the spec, or the plan. That intent is the scope fence. Collect the
-   feedback: review threads fetched from the forge, pasted text, or another agent's report.
-   Split it into findings with IDs (F1, F2, ...), each with the reviewer's words attached.
-   A compound comment is several findings.
+   feedback: review threads and PR comments fetched from the forge, pasted text, or another
+   agent's report. Split it into findings with IDs (F1, F2, ...), each with the reviewer's
+   words attached. A compound comment is several findings.
 2. **Cross-validate.** Read `references/triage.md` now. Test each claim against the code on
    `HEAD`, the design docs and specs, the repo's conventions, and the PR's intent. Read the
    actual code, run the cheap experiment, and open the doc the finding appeals to. Cite
