@@ -71,7 +71,32 @@ HOST_SPECIFIC_PATTERNS = [
     (re.compile(r"\bExitPlanMode\b"), "plain prose about leaving plan mode"),
     (re.compile(r"\bNotebookEdit\b"), "a generic description of editing the notebook"),
     (re.compile(r"\bWeb(?:Fetch|Search)\b"), "a generic description of fetching or searching"),
+    (re.compile(r"\b(?:AskUserQuestion|EnterPlanMode|TaskOutput|TaskStop)\b"), "the host capability"),
+    (
+        re.compile(r"\b(?:spawn_agent|wait_agent|exec_command|apply_patch|request_user_input(?:_async)?)\b"),
+        "the host capability",
+    ),
 ]
+
+MODEL_NAME = re.compile(
+    r"\b(?:opus|sonnet|haiku|fable|gpt(?:[- ]?\d+o?)?|claude[- ](?:\d+|opus|sonnet|haiku|fable))\b",
+    re.IGNORECASE,
+)
+PROVIDER_EMAIL = re.compile(r"@(?:[\w-]+\.)*(?:anthropic|openai)\.com\b", re.IGNORECASE)
+HOST_GUIDE = "assets/hosts.md"
+HOST_CALLERS = {
+    "assets/cold-read.md": "hosts.md",
+    "skills/submit/references/commits.md": "../../../assets/hosts.md",
+}
+# Closed tables keep host preferences from introducing new workflow instructions.
+HOST_PROFILES = {
+    "Claude Code": (
+        "hosts/claude-code.md",
+        re.compile(r"\| Opus \d+\.\d+ \| (Low|Medium|High) \| Claude Code \|"),
+    ),
+    "Codex": ("hosts/codex.md", re.compile(r"\| Inherit \| Inherit \| Codex \|")),
+}
+PROFILE_HEADER = "| Reader model | Reader effort | Co-author source |"
 
 # Codex injects the raw SKILL.md text — frontmatter included — and cuts it at this many
 # UTF-8 bytes (codex-rs/ext/skills/src/render.rs, `MAX_SKILL_PROMPT_BYTES`). The model gets a
@@ -231,7 +256,7 @@ def validate_versions(errors: list[str], marketplace: dict, manifest: dict) -> N
 
 
 def validate_skill_layout(errors: list[str], marketplace: dict) -> None:
-    """Both discovery paths must see the same five skills.
+    """Both discovery paths must see the same skills.
 
     Claude Code reads the marketplace `skills` array; Agent Plugins clients scan the
     immediate subdirectories of `skills/`. Drift between the two means a skill silently
@@ -388,21 +413,75 @@ def format_budget_table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def validate_host_neutrality(errors: list[str]) -> None:
-    """Skills must not hardcode one host's tool names."""
-    if not SKILLS_DIR.is_dir():
-        return
-    for skill_md in sorted(SKILLS_DIR.glob("*/SKILL.md")):
-        lines = skill_md.read_text().splitlines()
-        for lineno, line in enumerate(lines, start=1):
-            for pattern, suggestion in HOST_SPECIFIC_PATTERNS:
-                match = pattern.search(line)
-                if match:
-                    errors.append(
-                        f"{skill_md.relative_to(REPO)}:{lineno}: host-specific tool name "
-                        f"{match.group(0)!r} — describe the capability instead "
-                        f"(e.g. {suggestion})"
-                    )
+def validate_host_profiles(errors: list[str], root: Path = REPO) -> None:
+    """Check both routes, the fallback, and the small data-only profiles."""
+    guide = root / HOST_GUIDE
+    for caller, link in HOST_CALLERS.items():
+        path = root / caller
+        if not path.is_file() or f"`{link}`" not in path.read_text():
+            errors.append(f"{caller}: missing host guide reference `{link}`")
+
+    routes = [f"| {name} | `{link}` |" for name, (link, _) in HOST_PROFILES.items()]
+    routes.append("| Other or unknown | Fallback |")
+    if not guide.is_file():
+        errors.append(f"missing {HOST_GUIDE}")
+    else:
+        rows = [
+            line.strip() for line in guide.read_text().splitlines() if line.lstrip().startswith("|")
+        ]
+        if rows != ["| Application | Profile |", "|---|---|", *routes]:
+            errors.append(f"{HOST_GUIDE}: expected one route per host and the generic fallback")
+
+    profiles = guide.parent / "hosts"
+    expected = {guide.parent / link for link, _ in HOST_PROFILES.values()}
+    for path in sorted(profiles.rglob("*.md")):
+        if path not in expected:
+            errors.append(f"{path.relative_to(root)}: unreferenced host profile")
+
+    for host, (link, settings) in HOST_PROFILES.items():
+        path = guide.parent / link
+        rel = path.relative_to(root)
+        if not path.is_file():
+            errors.append(f"missing host profile {rel}")
+            continue
+        rows = path.read_text().strip().splitlines()
+        if len(rows) != 3 or rows[:2] != [PROFILE_HEADER, "|---|---|---|"]:
+            errors.append(f"{rel}: expected only the profile header and one settings row")
+            continue
+        if not settings.fullmatch(rows[2]):
+            errors.append(f"{rel}:3: invalid reader settings or co-author source for {host}")
+
+
+def validate_host_neutrality(errors: list[str], root: Path = REPO) -> None:
+    """Inspect shared instructions, including templates, code samples and references."""
+    for folder in (root / "skills", root / "assets"):
+        for path in sorted(folder.rglob("*.md")):
+            if (root / "assets/hosts") in path.parents:
+                continue  # validate_host_profiles checks the entire file instead.
+            rel = path.relative_to(root)
+            in_example = False
+            for lineno, line in enumerate(path.read_text().splitlines(), start=1):
+                # Only a marked Markdown illustration may name a model. Tool names
+                # and provider addresses are checked even inside that illustration.
+                if line.strip() == "```markdown model-example":
+                    in_example = True
+                elif line.strip().startswith("```"):
+                    in_example = False
+                where = f"{rel}:{lineno}"
+                for pattern, suggestion in HOST_SPECIFIC_PATTERNS:
+                    match = pattern.search(line)
+                    if match:
+                        errors.append(
+                            f"{where}: host-specific tool name {match.group(0)!r} "
+                            f"— describe the capability instead (e.g. {suggestion})"
+                        )
+                model = MODEL_NAME.search(line)
+                if model and not in_example:
+                    errors.append(f"{where}: host-specific model {model.group()!r} in shared text")
+                if PROVIDER_EMAIL.search(line):
+                    errors.append(f"{where}: provider email in shared text")
+            if in_example:
+                errors.append(f"{rel}: unclosed model example")
 
 
 def validate_marketplace(errors: list[str]) -> dict:
@@ -471,6 +550,7 @@ def validate() -> tuple[list[str], list[str], list[dict]]:
         validate_skill_layout(errors, marketplace)
     validate_references(errors)
     budgets = validate_skill_budgets(errors, warnings)
+    validate_host_profiles(errors)
     validate_host_neutrality(errors)
     return errors, warnings, budgets
 
