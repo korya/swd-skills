@@ -20,6 +20,7 @@ Paths are relative to this file. `<plugin root>` is the directory two levels abo
 |---|---|---|
 | `../../assets/writing.md` | before writing any commit body or PR text | the writing rules for every text a person reads |
 | `references/commits.md` | phase 2 | staging, subject and body rules, trailers |
+| `references/sweep.md` | phase 3 | the sweep for statements the branch made false, and for new IDs already taken |
 | `references/pr-description.md` | phase 5 | the glance block, the structure, visualization, justification |
 | `references/screenshots.md` | phase 5, when the branch changes anything rendered | mandatory screenshots, hosting images from the CLI |
 | `references/rationalizations.md` | when tempted to skip a phase | why each shortcut fails |
@@ -54,7 +55,8 @@ at phase 0 and skips the phases already satisfied, never 5b or 6 while a PR exis
    before you commit.
 3. **Pre-push checks.** Format, lint, and test every area the branch touches, with the
    repo's own commands from its agent docs, task runner, or package scripts. Fix failures
-   at the root before pushing.
+   at the root before pushing. Then read `references/sweep.md` and run its sweep: fix the
+   statements the branch made false, and check that each new ID is free.
 4. **Push.** The first push is `git push -u origin <branch>`, then plain `git push`. Exit:
    local `HEAD` matches `origin/<branch>`.
 5. **PR.** Read `references/pr-description.md` and `../../assets/writing.md` now.
@@ -83,6 +85,7 @@ at phase 0 and skips the phases already satisfied, never 5b or 6 while a PR exis
   sensitive files staged.
 - [ ] Every commit body and the PR body pass `prose-lint.py` with no findings.
 - [ ] Format, lint, and tests passed locally before every push.
+- [ ] The sweep ran. Stale statements are fixed or flagged, and every new ID is free.
 - [ ] A draft PR exists. Each section of its description opens with its glance block.
   Rendered changes carry screenshots or a declared capture gap.
 - [ ] On re-invocation, the title and body were revalidated and the outcome stated.
