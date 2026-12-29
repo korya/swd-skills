@@ -16,9 +16,9 @@ A profile grants no permissions and changes no approval or review rules.
 
 ## Reader settings
 
-**Inherit** leaves model and effort unset so the host applies its own settings.
-The fallback inherits both. Request a preferred pair only when both controls are
-available and the host supports the pair. Otherwise inherit both. Never guess a substitute.
+Request the profile's reader model and effort together when the host supports both.
+If either setting is unavailable or you have no profile, leave both unset to inherit
+the host defaults. Never guess a substitute.
 
 If the host rejects the pair before launch, retry once with both settings unset.
 Never start a second reader to handle a substitution or an uncertain launch.

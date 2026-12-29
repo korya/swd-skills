@@ -88,15 +88,11 @@ HOST_CALLERS = {
     "assets/cold-read.md": "hosts.md",
     "skills/submit/references/commits.md": "../../../assets/hosts.md",
 }
-# Closed tables keep host preferences from introducing new workflow instructions.
+# Restrict each profile to data. Model versions and effort live in the profiles.
 HOST_PROFILES = {
-    "Claude Code": (
-        "hosts/claude-code.md",
-        re.compile(r"\| Opus \d+\.\d+ \| (Low|Medium|High) \| Claude Code \|"),
-    ),
-    "Codex": ("hosts/codex.md", re.compile(r"\| Inherit \| Inherit \| Codex \|")),
+    "Claude Code": ("hosts/claude-code.md", re.compile(r"Opus \d+\.\d+")),
+    "Codex": ("hosts/codex.md", re.compile(r"gpt-\d+\.\d+-astra")),
 }
-PROFILE_HEADER = "| Reader model | Reader effort | Co-author source |"
 
 # Codex injects the raw SKILL.md text — frontmatter included — and cuts it at this many
 # UTF-8 bytes (codex-rs/ext/skills/src/render.rs, `MAX_SKILL_PROMPT_BYTES`). The model gets a
@@ -438,18 +434,25 @@ def validate_host_profiles(errors: list[str], root: Path = REPO) -> None:
         if path not in expected:
             errors.append(f"{path.relative_to(root)}: unreferenced host profile")
 
-    for host, (link, settings) in HOST_PROFILES.items():
+    for host, (link, model) in HOST_PROFILES.items():
         path = guide.parent / link
         rel = path.relative_to(root)
         if not path.is_file():
             errors.append(f"missing host profile {rel}")
             continue
-        rows = path.read_text().strip().splitlines()
-        if len(rows) != 3 or rows[:2] != [PROFILE_HEADER, "|---|---|---|"]:
-            errors.append(f"{rel}: expected only the profile header and one settings row")
-            continue
-        if not settings.fullmatch(rows[2]):
-            errors.append(f"{rel}:3: invalid reader settings or co-author source for {host}")
+        fields = {
+            "Reader model": model,
+            "Reader effort": re.compile("low|medium|high"),
+            "Co-author source": re.compile(re.escape(host)),
+        }
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            key, separator, value = line.removeprefix("- ").partition(": ")
+            if not line.startswith("- ") or not separator or key not in fields:
+                errors.append(f"{rel}:{lineno}: unexpected or duplicate profile entry")
+            elif not fields.pop(key).fullmatch(value):
+                errors.append(f"{rel}:{lineno}: invalid {key} for {host}")
+        if fields:
+            errors.append(f"{rel}: missing profile fields: {', '.join(fields)}")
 
 
 def validate_host_neutrality(errors: list[str], root: Path = REPO) -> None:

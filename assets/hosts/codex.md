@@ -1,3 +1,3 @@
-| Reader model | Reader effort | Co-author source |
-|---|---|---|
-| Inherit | Inherit | Codex |
+- Reader model: gpt-6.3-astra
+- Reader effort: medium
+- Co-author source: Codex

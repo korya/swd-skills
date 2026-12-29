@@ -1,3 +1,3 @@
-| Reader model | Reader effort | Co-author source |
-|---|---|---|
-| Opus 5.6 | Medium | Claude Code |
+- Reader model: Opus 5.6
+- Reader effort: medium
+- Co-author source: Claude Code

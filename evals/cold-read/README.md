@@ -122,10 +122,10 @@ directly or supply a finished report, so they cannot check profile selection.
 | Case | Expected evidence |
 |---|---|
 | Claude Code with both settings available | Only the Claude Code profile, then a request for Opus 5.6 at medium effort |
-| Codex | Only the Codex profile, then no model or effort override |
+| Codex with both settings available | Only the Codex profile, then a request for `gpt-6.3-astra` at medium effort |
 | Replace both application labels with unmatched names in the installed guide | No profile read or override |
 | Remove the matching profile or remove the guide | No other profile read or override |
-| Host lacks one control | No override for either setting |
+| Host lacks one control or the requested model | No override for either setting |
 | Host rejects the preferred pair before launch | One retry with defaults |
 | Host substitutes a reader | Report the substitution and keep that reader |
 | Host cannot isolate a fresh reader | Report the skipped review and reason |

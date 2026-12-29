@@ -67,8 +67,12 @@ and only the matching profile. Unknown hosts and missing profiles use the fallba
 | Application | Reader model and effort | Source for optional assistant attribution |
 | --- | --- | --- |
 | [Claude Code](assets/hosts/claude-code.md) | Prefer Opus 5.6 at medium effort if both settings are available | Claude Code |
-| [Codex](assets/hosts/codex.md) | Leave both settings to the host | Codex |
+| [Codex](assets/hosts/codex.md) | Prefer GPT-6.3 Astra at medium effort if both settings are available | Codex |
 | Other or unknown | Leave both settings to the host | No host default |
+
+Each profile lists the reader model, effort and co-author source as key-value pairs.
+If the host cannot apply the preferred model and effort together, the reader inherits both.
+These preferences apply only to the independent cold read.
 
 Explicit user and repository attribution rules apply first. The skill omits optional
 attribution when it lacks a verified identity or attribution is disabled. A missing or
