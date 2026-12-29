@@ -33,8 +33,9 @@ scarce. If most findings land there, recalibrate.
 
 Every Issue and Suggestion has a locator that lets the reader find it. Use `file:line` by
 default. Use `flow: a → b → c` for a defect that lives in an interaction. Use
-`arch: <area>` for a pattern across files, `deps: <package>`, `scope: PR` for the change as a
-whole, and `meta: <IDs>` for a finding about other findings. Do not force a flow-level finding onto one
+`arch: <area>` for a pattern across files, `deps: <package>`, `doc: <section>` for a
+document, `scope: PR` for the whole change, and `meta: <IDs>` for a finding about other
+findings. Do not force a flow-level finding onto one
 line. That implies a local fix that will not work.
 
 Tag findings per bucket: `C1`, `H1`, `M1`, `L1`, `Q1`, `S1`. Then "fixed C1, declining S3"

@@ -24,7 +24,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 
 | File | Read at | Holds |
 |---|---|---|
-| `references/audit.md` | step 5 | the audit axes and the Occam pass |
+| `references/audit.md` | step 5 | the audit axes, the Occam pass, document targets |
 | `references/verify.md` | step 7 | the verdict rubric and the gap sweep |
 | `../../assets/writing.md` | step 8 | the writing rules for the report |
 | `references/report.md` | step 8 | severities, locators, the template, the definition of done |
@@ -46,6 +46,8 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 - **Branch or no argument:** diff from the merge-base with the upstream, else with the local
   base branch. Add `git diff HEAD` when the tree is dirty.
 - **Range or path:** exactly that. Read pre-change code with `git show <merge-base>:<path>`.
+- **Document:** a plan, a design brief, an artifact link, or a summary of a change. The
+  steps stay the same. `references/audit.md` § Document targets says what changes.
 - Record the branch, `HEAD`, and `git status --porcelain`. The end check compares them.
 
 `/examine [quick|full] [--no-post] <target>`. Default to **full** for migrations, auth, payments,
@@ -88,7 +90,8 @@ and synthesis.
    has a structured findings tool, call it once with the Issues. Print the report. When
    the target is a PR, post the report on it as one comment and give the comment's link.
    The comment opens with the head commit it reviewed. `--no-post` keeps the report local,
-   and so does a target that is not a PR.
+   and so does a target that is not a PR. Then give the path of the report file, so the
+   author's session can read it.
 
 ## Done when
 
