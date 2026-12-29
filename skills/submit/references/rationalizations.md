@@ -10,6 +10,7 @@ already cost someone a bad merge, a leaked file, or a reviewer's trust.
 | "Skip the local checks, CI will catch it." | CI catching it costs a full cycle, a fixup commit, and a red X reviewers see. Local checks cost a minute. |
 | "The lint rule is wrong anyway, disable it." | The rule encodes a lesson the repo already paid for. If it is truly wrong, that is its own PR with its own justification. |
 | "Push straight to the default branch, it's tiny." | Review is the criterion, not size. Tiny changes break production because nobody looked. |
+| "Stale docs are the reviewer's job to find." | The reviewer reads every doc to find what one search shows you, because you know what changed. In measured reviews, a quarter of the findings above Low were statements the PR had made false. |
 | "The PR body can stay as is, I only pushed a commit." | New commits change scope. A stale description makes the reviewer review the wrong PR. |
 | "The diff speaks for itself." | The diff shows how. Only the description can say why, what was assumed, and what was deliberately not done. Reviews argue about those three. |
 | "It's in the commit messages, or the ticket." | Commits are the history and tickets give product's view. Reviewers land on the PR, and links rot. |
