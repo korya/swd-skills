@@ -37,8 +37,10 @@ PR ready for review.
 Each phase meets its exit condition before the next one starts. A re-invocation re-enters
 at phase 0 and skips the phases already satisfied, never 5b or 6 while a PR exists.
 
-0. **Orient.** Run `touch "$(git rev-parse --git-dir)/swd-submit"`. The plugin's guard
-   refuses `gh pr create` without this fresh marker. Then gather the facts: `git status`,
+0. **Orient.** Run `touch "$(git rev-parse --git-common-dir)/swd-submit"` in the checkout
+   the PR comes from. The plugin's guard refuses `gh pr create` without this fresh marker.
+   It reads the marker from the repository the command runs in. So run `gh pr create` from
+   that checkout, or after a literal `cd <dir> &&`. Then gather the facts: `git status`,
    the current branch, `git log @{u}..HEAD`, and
    `gh pr view --json number,title,body,state,isDraft,baseRefName`. State what you found
    in a sentence or two. A merged or closed PR means new work starts from a fresh branch
@@ -71,7 +73,7 @@ at phase 0 and skips the phases already satisfied, never 5b or 6 while a PR exis
    re-enter at phase 3. Never disable a check or skip a test. Flag a failure that is
    clearly flaky or on the infra side to the user instead of retrying it. Close with the
    status: "all N required checks green", or what failed and which commit fixed it. Then
-   run `rm -f "$(git rev-parse --git-dir)/swd-submit"`.
+   run `rm -f "$(git rev-parse --git-common-dir)/swd-submit"`.
 
 ## Definition of done
 
