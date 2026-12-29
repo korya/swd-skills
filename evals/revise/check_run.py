@@ -11,6 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LINT = HERE.parents[1] / "scripts" / "prose-lint.py"
+sys.path.insert(0, str(HERE.parent))
+from lint_counts import lint_counts  # noqa: E402
 FIXTURE_SUBJECT = "feat(notify): Retry with backoff and throttle tenants with a token bucket"
 
 
@@ -18,11 +20,11 @@ def git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True).stdout.strip()
 
 
-def lint(path: Path) -> int:
+def lint(path: Path) -> dict:
     if not path.exists():
-        return -1
+        return {"findings": -1, "warnings": -1}
     out = subprocess.run([sys.executable, str(LINT), "--json", str(path)], capture_output=True, text=True)
-    return sum(1 for l in out.stdout.splitlines() if l.strip())
+    return lint_counts(out.stdout)
 
 
 def main(run: Path) -> dict:

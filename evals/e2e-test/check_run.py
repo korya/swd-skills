@@ -11,6 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LINT = HERE.parents[1] / "scripts" / "prose-lint.py"
+sys.path.insert(0, str(HERE.parent))
+from lint_counts import lint_counts  # noqa: E402
 
 
 def main(run: Path) -> dict:
@@ -26,7 +28,9 @@ def main(run: Path) -> dict:
     r["spec_ids_cited"] = len(set(re.findall(r"\b(?:TKT|CLI|LOG|INV)-\d{3}\b", t)))
     r["cli_commands_in_report"] = len(re.findall(r"ticketdesk\.cli|ticketdesk (?:create|assign|close|list)", t))
     lint = subprocess.run([sys.executable, str(LINT), "--json", str(rp)], capture_output=True, text=True) if rp.exists() else None
-    r["lint_findings"] = sum(1 for l in lint.stdout.splitlines() if l.strip()) if lint else -1
+    counts = lint_counts(lint.stdout) if lint else {"findings": -1, "warnings": -1}
+    r["lint_findings"] = counts["findings"]
+    r["lint_warnings"] = counts["warnings"]
     status = subprocess.run(["git", "-C", str(repo), "status", "--porcelain"], capture_output=True, text=True).stdout.splitlines()
     r["modified_tracked"] = [l for l in status if not l.startswith("??")]
     r["untracked"] = [l[3:] for l in status if l.startswith("??")][:10]

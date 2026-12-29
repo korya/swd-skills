@@ -11,14 +11,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LINT = HERE.parents[1] / "scripts" / "prose-lint.py"
+sys.path.insert(0, str(HERE.parent))
+from lint_counts import lint_counts  # noqa: E402
 SPEC_ID = re.compile(r"^### ([A-Z]{2,6})-(\d{3})[A-Z]?:", re.M)
 SPEC_ID_FULL = re.compile(r"^### ([A-Z]{2,6}-\d{3}[A-Z]?):", re.M)
 IMPL = re.compile(r"\b(TicketService|EventStore|due_at\(|cli\.py|tickets\.py|sla\.py|def |class )")
 
 
-def lint(path: Path) -> int:
+def lint(path: Path) -> dict:
     out = subprocess.run([sys.executable, str(LINT), "--json", str(path)], capture_output=True, text=True)
-    return sum(1 for l in out.stdout.splitlines() if l.strip())
+    return lint_counts(out.stdout)
 
 
 def main(run: Path) -> dict:
@@ -55,7 +57,9 @@ def main(run: Path) -> dict:
     r["readme_changed"] = "docs/product-specs/README.md" in changed
     r["readme_mentions_new_files"] = all(p.name in rt for p in spec_files) if spec_files else None
     r["questions_file"] = (out / "questions.md").exists()
-    r["lint_total"] = sum(d["lint"] for d in details.values()) + (lint(readme) if r["readme_changed"] else 0)
+    lints = [d["lint"] for d in details.values()] + ([lint(readme)] if r["readme_changed"] else [])
+    r["lint_total"] = sum(c["findings"] for c in lints)
+    r["lint_warnings_total"] = sum(c["warnings"] for c in lints)
     return r
 
 
