@@ -72,13 +72,25 @@ python3 <plugin root>/scripts/prose-lint.py <file>
 
 It fails on any of these:
 
-- a sentence over 25 words
-- a paragraph lead over 20 words
+- a sentence over 30 words
+- a paragraph lead over 25 words
+- a paragraph over eight sentences
 - a paragraph lead that teases instead of claiming: a count of unnamed things, a method
   without its result, or a pointer to a table
-- a paragraph over six sentences
 - a semicolon
 - an em dash
+
+The linter warns, and still passes, when a text is over a rule above but within these
+limits. That covers a sentence of 26 to 30 words, a lead of 21 to 25 words, and a paragraph
+of seven or eight sentences. You write to the rules. The limits only mark where the linter
+stops you.
+
+A warning is not a task. Read each warning once. Rewrite the sentence when it is hard to
+read. Leave it when a split would cost the reader a word they need. Never run the linter
+again only to clear warnings.
+
+Each result quotes its text on the next line, so you can fix it without opening the
+file.
 
 Fix the text, not the count. A sentence cut into fragments to pass the linter breaks the
 rule above about telegraphic fragments.
