@@ -78,6 +78,13 @@ class WorkflowGit(unittest.TestCase):
         self.run_command("bash", "-ec", self.push, reject=True)
         self.assertEqual(self.tip(), peer)
 
+    def test_missing_push_source_cannot_delete_the_branch(self):
+        self.env.update(OLD=self.old, NEW="")
+        result = subprocess.run(["bash", "-ec", self.push], cwd=self.repo,
+                                env=self.env, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.tip(), self.old)
+
     def test_rollback_requires_the_published_commit(self):
         self.rewrite()
         self.run_command("bash", "-ec", self.push)

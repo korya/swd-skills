@@ -27,13 +27,13 @@ If ownership or the merged commit is uncertain, keep the item and say why.
 - **Worktree.** Run `git -C <path> status --porcelain --ignored=matching --untracked-files=all`.
   Ignore routine caches and build outputs when deciding. Keep the worktree for tracked
   edits or files of uncertain value. If ordinary `git worktree remove` refuses, keep it.
-- **Remote branch.** Match the push URL to the PR head repo, including the owner.
+- **Remote branch.** Require one push URL matching the PR head repo and owner.
   Set `REMOTE` to that remote and `REF` to the exact `refs/heads/<headRefName>`.
   Check `git ls-remote --refs "$REMOTE" "$REF"`. Skip an absent or changed branch.
   Delete only with this lease. A refusal ends this removal.
 
 ```bash
-git push --force-with-lease="${REF}:${MERGED}" "$REMOTE" ":${REF}"
+git push --force-with-lease="${REF:?}:${MERGED:?}" "${REMOTE:?}" ":${REF}"
 ```
 
 ## The proof
@@ -51,10 +51,9 @@ git push --force-with-lease="${REF}:${MERGED}" "$REMOTE" ":${REF}"
 
 ## Leftovers of other tasks
 
-The inventory often shows more: old worktrees, branches of pull requests merged long ago,
-stashes with no label. They are not this task's. Count them, apply the same proof, and put
-them to the user as one decision card. The card says how many are provably merged and
-clean, and how many are not.
+Only during cleanup, count other old worktrees, branches and stashes. Apply the same
+proof and group them in one decision card. State how many are provably merged and
+clean and how many remain uncertain.
 
 ## Never run
 
