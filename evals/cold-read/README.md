@@ -11,11 +11,16 @@ real `/blueprint` output with defects planted by hand, so the answer key is exac
 - `briefs/paraphrase-last.txt` is the brief that ships. It is the text in `assets/cold-read.md`.
 - `briefs/control.txt` is a naive prompt of three sentences. It is the bar to beat.
 - `briefs/` also holds the rejected variants, kept so a rerun can reproduce the comparison.
+  `batched.txt`, `duty-facts.txt`, and `duty-design.txt` are the speed variants of
+  iteration 3.
+- `cite-dump.py <document> <repo>` prints every `file:line` a document cites, with context.
+  Only `briefs/batched.txt` uses it.
 - `specs/seeded-9.patch` is a real `/spec` output with nine planted defects, as a `git diff`
   against the fixture. `specs/seeded-3.patch` keeps three of them. `specs/plant.py` builds
   both from `specs/base.patch`.
 - `run.sh <brief> <plan> <out-dir>` runs one fresh headless reviewer on a plan and saves
-  `report.md`. `run-spec.sh <brief> <patch> <out-dir>` does the same on a spec.
+  `report.md`. `MODEL` and `EFFORT` in the environment set the reader's model and effort.
+  The default is Sonnet. `run-spec.sh <brief> <patch> <out-dir>` does the same on a spec.
 - `author.sh <report> <patch> <out-dir>` runs one author session that applies "Use the
   result" to a spec and saves the fixed draft as `after.patch`.
 - `workspace/iteration-N/` holds the reports and the benchmark.
