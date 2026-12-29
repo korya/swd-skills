@@ -1,7 +1,7 @@
 # Commits: staging, subject, body
 
 Loaded from `SKILL.md` phase 2. A commit is read three ways: `git log --oneline`, the
-full log, and `git blame` years later. The body follows `../../assets/writing.md`.
+full log, and `git blame` years later. The body follows `../../../assets/writing.md`.
 
 ## Staging
 
@@ -34,6 +34,17 @@ from the subject.
 - **Scope.** If a reader might expect a broader change, say what this commit does not do.
 - **Wrap at 100 characters.** Commit bodies are read in fixed-width tools.
 
+## Trailers
+
+Before drafting the message, read `../../../assets/hosts.md` for commit attribution.
+Both asset paths are relative to this file. If the guide is missing, use only an
+explicit assistant trailer from the user or repository. Omit optional attribution when
+disabled or unknown. If required attribution is unavailable or conflicts with host
+settings, ask before committing.
+
+Never invent an email address or use the human author's Git identity for the assistant.
+Keep other trailers the repository requires, such as session links or issue tags.
+
 ## Mechanics
 
 Write the message to a file, lint it, then commit from the file. In `--commit` mode the
@@ -46,12 +57,10 @@ feat(auth): Redirect to login on 401
 
 Previously an expired session rendered a blank page. Now the client
 redirects to /login with the original URL preserved.
-
-Co-Authored-By: <model name> <noreply@anthropic.com>
 EOF
 python3 "<plugin root>/scripts/prose-lint.py" --commit "$MSG"   # fix every finding first
 git commit -F "$MSG"
 ```
 
-Always append the co-author trailer naming the model in use. Honor any further trailers
-the repo's docs prescribe, such as session links or issue tags.
+Include applicable trailers in the message before linting. Check the resulting commit
+for missing or duplicate trailers.
