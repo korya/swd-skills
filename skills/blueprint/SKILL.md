@@ -24,8 +24,8 @@ file at the step named.
 | `references/cross-validation.md` | step 5 | spec, architecture, and convention checks, the codebase sweep |
 | `references/plan.md` | step 8 | the counterfactual, the plan structure, the definition of done |
 | `../../assets/writing.md` | step 9, before writing the plan | the writing rules for every text a person reads |
-| `../../assets/cold-read.md` | step 10 | the cold read: one fresh reader, the brief, the verdicts |
-| `../../assets/decisions.md` | step 11 | the decision card: how to ask the user |
+| `../../assets/decisions.md` | step 10 | the decision card: how to ask the user |
+| `../../assets/cold-read.md` | step 10 | the cold read: present first, one fresh reader, the brief, the verdicts |
 | `references/rationalizations.md` | when tempted to skip a step | why each shortcut fails |
 
 ## Workflow
@@ -52,12 +52,15 @@ file at the step named.
 9. **Write the plan.** Read `../../assets/writing.md` now, then write the plan in the order
    `plan.md` gives. Run `<plugin root>/scripts/prose-lint.py` on it and fix every finding
    before you present it.
-10. **Cold read.** Read `../../assets/cold-read.md` now. One fresh subagent reads the
-    plan and the repo with none of your context. Give each finding a verdict, fix the
-    plan, and lint it again.
-11. **Present and gate.** Read `../../assets/decisions.md` now. Present the plan with the
-    cold-read note. Ask each open question as a decision card, and wait. An architectural deviation, a spec change, or a risky migration
-    needs explicit approval before implementation. Never proceed on auto mode.
+10. **Present, then cold read.** Read `../../assets/decisions.md` and
+    `../../assets/cold-read.md` now. Present the plan at once, marked "Cold read pending":
+    the headline, the approach summary, the plan's path, and each open question as a
+    decision card. Then start the cold read. One fresh subagent reads the plan and the
+    repo with none of your context.
+11. **Update and gate.** When the read returns, give each finding a verdict, fix the plan,
+    and lint it again. Send the update that `cold-read.md` describes, and wait. Nothing is
+    built before the update. An architectural deviation, a spec change, or a risky
+    migration needs explicit approval before implementation. Never proceed on auto mode.
 
 ## Definition of done
 
