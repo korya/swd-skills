@@ -1,7 +1,8 @@
 # Audit axes and the Occam pass
 
 Loaded from `SKILL.md` step 5. Axes 5a to 5d apply to every diff. Axes 5e to 5l apply when
-the diff touches what they cover. The Occam pass (step 6) closes the file.
+the diff touches what they cover. The Occam pass (step 6) follows the axes. The last
+section covers a target that is a document, not a diff.
 
 **Citation rule for 5e to 5i.** A finding on architecture, conventions, security, privacy,
 or testing cites the project rule it breaks, by file and section. With no project rule, name
@@ -98,3 +99,29 @@ constraints from steps 1 and 2 and say which you checked. Simpler means fewer co
 failure modes, not fewer lines. Over-engineering defaults to a Suggestion. It becomes an
 Issue, usually Medium, only with a concrete cost: a new moving part to operate, or a pattern
 nearby code will copy.
+
+## Document targets
+
+The skill is built for a diff. A target can also be a document about a change that is not
+built yet: a plan, a design brief, an artifact, or a summary. The steps stay the same, and
+the points below change. Keep the review in proportion. A short summary gets a short
+review.
+
+- **Steps 1 to 4 run as written.** The document is the description, and the repo on `HEAD`
+  is the base. Sketch your approaches before you read the document's solution. The approach
+  gate matters most here, because nothing is built and a wrong approach is cheap to change.
+- **Axes that apply:** 5a against the request or the issue, 5b, and 5e to 5l. For 5b, walk one failure case through the proposed design. For 5i, name the top three
+  risks and the test the document plans for each.
+- **Axis 5j carries the most.** Check every claim the document makes about the system today
+  against the code. Recompute its numbers and its examples.
+- **Check the document against itself.** Look for sections that disagree, a code sketch
+  that does not fit the interface it shows, and an open decision that another section
+  already settles.
+- **Check it against what merged since.** Run `git log` on the areas the document names. A
+  change that landed after it was written can settle or break a part of it.
+- **Axes that do not apply:** 5c and 5d, because no code changed. The host's built-in review
+  does not run. List all three under Not reviewed.
+- **Locators and headline.** Use `doc: <section>` for a finding in the document, and
+  `file:line` for a claim about the code. The headline says approve, approve with fixes, or
+  rework.
+- **Nothing is posted.** A document has no PR. Print the report and save it to a file.
