@@ -11,4 +11,6 @@ below, get the proof or ask.
 | "These old worktrees are clearly dead." | They belong to other tasks, and maybe to other sessions that still run. Count them and ask. |
 | "The database is named `scratch`, so it is mine to drop." | A name is not a record. Find where this task created it, or ask. |
 | "I'll start the next task while I'm here." | The user picks the next task. Recommend one and stop. |
-| "The pull request is still open, but I can tidy up now." | An open pull request may need its branch and its worktree for one more revision. Remove nothing. |
+| "The pull request is still open, but I can tidy up now." | An open pull request may need its branch and its worktree for one more revision. Remove nothing, and ask what the user meant. |
+| "The skill was invoked, so some task must be finished." | The skill also starts on a stray "merged", or by mistake. Name the task and read its state before anything else. |
+| "It is merged, so the task is done." | A merge can leave an open issue, a promised deploy, or a manual step. Name what the task still owes before you name the next task. |

@@ -9,7 +9,7 @@ belongs to the finished task, and its removal loses nothing.
 |---|---|---|---|
 | Local branch | `git branch --list` | it is the pull request's head branch | its head equals the merged head (`headRefOid`), or it is an ancestor of the base |
 | Remote branch | `git ls-remote --heads origin <branch>` | the same | the pull request is merged and the forge left the branch |
-| Worktree | `git worktree list --porcelain` | it has that branch checked out | `git -C <path> status --porcelain` prints nothing |
+| Worktree | `git worktree list --porcelain` | it has that branch checked out | `git -C <path> status --porcelain` prints nothing, and no next item continues in it |
 | Backup branch | `git branch --list 'backup/*'` | its name carries the branch | the pull request is merged |
 | Stash | `git stash list` | its label names the branch or a skill run on it | never. Ask, and show `git stash show -p` |
 | Scratch database, bucket, container, or volume | the session, the plan, the pull request body | the task created it, and a record says so | it is local or in a dev environment, and no other work uses it |
@@ -26,6 +26,9 @@ belongs to the finished task, and its removal loses nothing.
   the base, and `git branch -d` refuses. The proof is then the merged state plus a local
   head equal to `headRefOid`. With that proof, `git branch -D` is allowed.
 - **A local head that differs from the merged head holds unmerged work.** Ask.
+- **A worktree can outlive its branch.** Some tasks run one pull request after another
+  from the same worktree. When the plan or the stack has a next item that continues
+  there, keep the worktree and say so. Remove only the merged branch.
 - **Production is never scratch.** A resource in a shared or production environment goes
   to the user, whatever its name says.
 
