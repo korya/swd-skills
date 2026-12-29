@@ -1,7 +1,7 @@
 # Report format
 
 Loaded from `SKILL.md` step 8. Every sentence of the report follows
-`../../assets/writing.md`.
+`../../../assets/writing.md`.
 
 ## Signals and severities
 
@@ -151,5 +151,4 @@ Each item needs evidence: a quote from the diff, a doc path, or a CI line.
 - [ ] The report follows the template and passes `prose-lint.py` with no findings.
 - [ ] The primary checkout matches the recorded baseline. Experiments are cleaned up.
   Nothing was pushed or triggered without the user's request.
-- [ ] The report is posted on the PR as one comment, or `--no-post` or a target that is
-  not a PR kept it local.
+- [ ] The report stayed local or went to the PR as one authorized comment.

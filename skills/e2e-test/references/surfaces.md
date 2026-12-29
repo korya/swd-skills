@@ -24,7 +24,7 @@ Test each surface the change touches, as its own persona.
   A wrong border is a finding with a screenshot.
 - **UX inconveniences count.** Dead ends, unclear labels, missing feedback after an action,
   needless steps. Report them as gaps even when the function passes.
-- Create, update, and delete the entities the scenarios need through the product's own UI.
+- Use the product UI for authorized changes to test records.
   Reach for a seed script or API only for state the UI cannot produce, and say so in the
   report.
 

@@ -8,7 +8,8 @@ full log, and `git blame` years later. The body follows `../../../assets/writing
 - Run `git status` and `git diff` first. Know what you are about to record.
 - **Stage by filename.** `git add -A` and `git add .` sweep in env files, secrets, scratch
   files, and unrelated edits. If the user has uncommitted work of their own in the tree,
-  it is theirs. Leave it unstaged.
+  leave it untouched. Inspect the staged diff. Isolate any unrelated staged changes
+  without disturbing the user's index, or stop if you cannot separate them.
 - Never commit credentials, `.env` files, or generated artifacts, even when asked. Flag it
   and stop.
 - **Unrelated changes are separate commits.** Sharing a working tree is not a relationship.

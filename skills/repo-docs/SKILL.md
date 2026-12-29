@@ -18,6 +18,7 @@ Paths are relative to this file. `<plugin root>` is the directory two levels abo
 
 | File | Read at | Holds |
 |---|---|---|
+| `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
 | `../../assets/writing.md` | before writing any doc | the writing rules for every text a person reads |
 | `templates/` | step 3, before creating files | one skeleton per file. Its sections are the required content. |
 

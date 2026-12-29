@@ -21,6 +21,7 @@ file at the step named.
 
 | File | Read at | Holds |
 |---|---|---|
+| `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
 | `../e2e-test/references/surfaces.md` | step 2 | the surface and persona per product type, the fail-fast rule |
 | `../e2e-test/references/cases.md` | step 3 | how a criterion becomes cases |
 | `references/verdicts.md` | step 3 | MATCH, DRIFT, BLOCKED, OPEN, and the evidence each needs |
@@ -36,8 +37,8 @@ output, so the subagent may be a smaller, faster model than the one that wrote t
 
 ## Side effects
 
-Driving the product's own surface is testing, not fixing. Creating, updating, and
-deleting records through it is fine in a dev or local environment. Any other environment
+Use disposable test data in a local or private dev environment. In safe mode,
+change only fixtures this run can discard or restore without affecting others. Any other environment
 needs the user's explicit confirmation before the first mutation. Without it, the cases
 that mutate are BLOCKED. Work in a scratch directory outside the repo, and keep what you
 create. The report lists it.

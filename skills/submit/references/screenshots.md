@@ -18,6 +18,7 @@ than none.
 
 ## Hosting from the CLI (GitHub)
 
+Keep captures local unless authorized to publish them with the PR. Report any gap.
 Never commit screenshots to the branch just to host them. Push them to a detached
 attachment ref instead. The objects live in the repo on GitHub, in no branch and no diff.
 

@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """PreToolUse guard: a pull request is opened through /submit, never by hand.
 
-The skill's description says the same thing, and an agent that knows the
-`gh pr create` pattern will skip it anyway — six PRs in a row, once. This is
-the boundary the description cannot be: the skill leaves a marker in the
-repository at phase 0 and removes it at phase 6, and a bare `gh pr create`
-without a fresh marker is refused with the instruction to invoke the skill.
-Nothing else is touched.
+For authorized PR creation, /submit sets a marker in phase 0. On exit it
+removes the marker only if that run created it. The guard refuses a bare
+`gh pr create` without a fresh marker and directs the agent to /submit.
+The marker itself grants no permission to publish.
 
 Where the marker lives. The skill writes it to the repository's common git
 directory (`git rev-parse --git-common-dir`), which every worktree of that

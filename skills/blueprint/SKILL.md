@@ -23,6 +23,7 @@ file at the step named.
 
 | File | Read at | Holds |
 |---|---|---|
+| `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
 | `references/validation.md` | step 2 | the falsifiable hypothesis, assumption classes, cheap validation |
 | `references/cross-validation.md` | step 5 | spec, architecture, and convention checks, the codebase sweep |
 | `references/plan.md` | step 8 | the counterfactual, the plan structure, the definition of done |

@@ -20,4 +20,4 @@ step.
 | "There's no test for the stated risk. I'll note it as a Gap." | An uncovered named risk is an Issue with a severity. A Gap lets the author skim past it. |
 | "I have doubts but no proof. I'll skip them." | List them as Questions. A silent doubt is a finding you chose not to surface. |
 | "I don't have time to find what was done well." | It calibrates the author's sense of signal and noise. Spend the two minutes. |
-| "I'll push the one-line fix, or trigger CI to test my theory." | Each one changes the work under review. The review's one visible act is its report on the PR. Anything else that others can see needs the user's request. |
+| "I'll push the one-line fix, or trigger CI to test my theory." | Each one changes the work under review. A review may post one authorized report. Anything else that others can see needs the user's request. |

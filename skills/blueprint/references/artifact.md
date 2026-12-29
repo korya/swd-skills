@@ -20,7 +20,7 @@ The sections come in this order:
    a short sketch. Mark every sketch as an illustration. The plan settles the real names.
 5. **Use in the code.** One or two call sites as short code sketches.
 6. **Decisions.** One card per open decision of the plan, in the format of
-   `../../assets/decisions.md`. Add a picture of the options where a picture helps. The
+   `../../../assets/decisions.md`. Add a picture of the options where a picture helps. The
    cards that stop the work come first.
 7. **Evidence.** What you validated and how, and what you did not check.
 

@@ -32,7 +32,7 @@ The plan has these sections, in this order:
 8. **Risks and mitigations.** What could still go wrong after the tests pass.
 9. **Counterfactual.** The verdict and its mapping.
 10. **Open questions.** Every decision the user still owes, each as a decision card per
-    `../../assets/decisions.md`. The card's default is the assumption you proceed on.
+    `../../../assets/decisions.md`. The card's default is the assumption you proceed on.
 
 The headline and the approach summary are for a human who skims. Use full sentences and
 named things, never step numbers or shorthand that only make sense later. Keep the plan as

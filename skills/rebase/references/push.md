@@ -1,53 +1,53 @@
-# Push: the remote branch follows the rebase
+# Push the verified branch with a lease
 
-Loaded from `SKILL.md` step 11. A rebase rewrites the branch, so the remote copy can only
-follow through a force-push. Until it does, an open PR shows the old commits and CI tests
-the old code.
+## Before the rebase
 
-## When to push
+At step 1, identify the upstream remote and full destination ref, such as
+`refs/heads/topic`. Require one push URL for that same repo. Never force-push
+the default branch. Without a clear target or push authorization, keep the rebase local.
 
-Push without asking when all of these hold:
-
-- The branch has an upstream. `git rev-parse --abbrev-ref @{u}` succeeds.
-- Step 10 passed.
-- The rebase followed the plan from step 7.
-- The invocation does not carry `--no-push`.
-- The branch is not the default branch. Never force-push the default branch.
-
-Stop and ask in each of these cases. Show the old head, the new head, and the PR.
-
-| Case | Why |
-|---|---|
-| `--no-push` was given | The user wants to look first. |
-| Verification failed | A broken branch must not replace a working one. |
-| The rebase left the plan: a commit was dropped, split, or resolved another way | The user approved a different result. |
-| The lease was refused | The remote holds commits you have not seen. |
-
-## How
+For a planned push, set `REMOTE` and `REF` to that destination. Run these checks on
+the original branch with `curr` checked out. Stop the push plan on any failure.
 
 ```bash
-BRANCH=$(git branch --show-current)
-OLD=$(git rev-parse @{u})
-git branch -f "backup/$BRANCH-pre-rebase" "$OLD"
-git push --force-with-lease="$BRANCH:$OLD" origin "$BRANCH"
+git fetch "${REMOTE:?}" "${REF:?}" &&
+OLD=$(git rev-parse --verify 'FETCH_HEAD^{commit}') &&
+git merge-base --is-ancestor "$OLD" HEAD
 ```
 
-- **Always name the expected head in the lease.** A bare `--force-with-lease` trusts the
-  last fetch, and a fetch in the background defeats it. Never use plain `--force`.
-- **Keep the backup branch.** It is local. Name it in the report with the command that
-  undoes the push: `git push --force-with-lease origin "backup/$BRANCH-pre-rebase:$BRANCH"`.
-- **A refused lease stops the run.** Someone else pushed. Never fetch and push again. Show
-  the commits on the remote that the rebase did not include, and ask.
+Record the destination and the full `OLD` hash in the plan. The original branch must
+include that commit. Never refresh the expected hash during verification or after a
+refusal. Keep a local backup of `OLD` under a unique name before rewriting.
 
-## Stacks
+Before creating the backup, find dependent branches with `gh pr list --base <branch>` and
+`git branch --contains "$OLD"`. Name the stack in the plan. Rebase from the bottom up.
+Push a stack only when authorized for every branch. Use `--atomic` and a saved lease
+per branch, or leave the stack local.
 
-Other branches can sit on top of this one. After the push they still stand on the old
-commits. Find them with `gh pr list --base "$BRANCH"` and `git branch --contains "$OLD"`.
-Rebase and push the whole stack from the bottom up, or push none of it. Name the stack in
-the plan at step 7.
+## After verification
+
+At step 11, push only if the user authorized it, step 10 passed and the rebase followed
+the approved plan. Keep `--no-push` local. If verification fails or the plan changes,
+stop before pushing. Show the old head, new head and PR, and ask how to proceed.
+
+Use the saved destination and hash. Set `NEW` to the exact commit that passed verification.
+The shell stops on empty values. An empty source would tell Git to delete the branch.
+
+```bash
+git push --force-with-lease="${REF:?}:${OLD:?}" "${REMOTE:?}" "${NEW:?}:${REF}"
+```
+
+A refused lease stops the run. Show what changed and ask. Never fetch and retry,
+use a bare lease or use plain `--force`.
+
+Keep the backup. Report its name and this undo command with the actual values filled in.
+Rollback requires a separate request and must stop if the branch has moved again.
+
+```bash
+git push --force-with-lease="${REF:?}:${NEW:?}" "${REMOTE:?}" "${OLD:?}:${REF}"
+```
 
 ## After the push
 
-An open PR goes through `/submit` phase 5b and phase 6. Check the title and the body again,
-because the rebase can change the scope. Commit IDs quoted in the body are now stale. Then
-wait for CI.
+For an open PR, follow `/submit` phases 5b and 6 within the original authorization.
+Check the title and body for stale claims and commit IDs. Wait for CI.

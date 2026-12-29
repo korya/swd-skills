@@ -4,6 +4,9 @@ Loaded from `SKILL.md` phase 3. The author knows exactly what the branch changed
 reviewer must find it again by reading every doc. Each check below takes minutes here and
 saves a review round later.
 
+For a push without edits, report proposed corrections locally. Skip all changes to
+files, commits and PR text.
+
 ## 1. Statements the branch made false
 
 A change to behavior makes sentences false in other files. Look in the docs, the specs,
@@ -32,17 +35,19 @@ A branch can add a numbered ID. Examples are an ADR number, a spec or invariant 
 migration number, and an error code. Another branch may have taken the same number since
 this one started.
 
-1. **List each new ID** the diff adds. With none, say "no new IDs" and skip this check.
-2. **Check the base.** Run `git fetch origin`, then `git grep -n "<ID>" origin/<base>`. A
-   hit is a collision.
-3. **Check the open PRs.** List them with `gh pr list --state open`. For each other PR
-   that touches the same directories, search the added lines of `gh pr diff <n>` for the
-   ID.
-4. **Resolve it.** After a collision with the base, take the next free number and update
-   every citation. After a collision with an open PR, the PR opened later takes the new
-   number. If that PR is this one, renumber now. If not, name the collision in this PR's
-   body.
+1. **List new definitions** in the diff. With none, say "no new IDs" and skip this check.
+2. **Check the base.** Fetch the base and run `git grep -n -F "<ID>" origin/<base>`.
+   Inspect each hit. Only another definition of the exact ID in the same namespace
+   counts. A citation of `CLI-012` or a definition of `CLI-012A` leaves `CLI-012` free.
+3. **Check open PRs.** For other PRs touching the same namespace, inspect the added
+   lines of `gh pr diff <n>` for competing definitions. Apply the same rule.
+4. **Resolve collisions.** The base or earlier PR keeps its ID. Change only a new,
+   unpublished definition on this branch when the project's rules permit it. Take the
+   next free number and update only the citations that refer to that definition.
+   Preserve stable and published IDs. Flag conflicts you cannot resolve and say why.
+   Return any edits to phase 2 before pushing.
 
 ## On a later push
 
-Sweep only what the new commits changed. A commit that only fixes CI needs no sweep.
+Check only changes since the last sweep, including corrections. On a first sweep,
+check the whole branch. A commit that only fixes CI still needs tests but no sweep.

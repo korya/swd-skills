@@ -19,6 +19,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 
 | File | Read at | Holds |
 |---|---|---|
+| `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
 | `references/format.md` | step 1, when the repo has no spec convention | the default location, file shape, ID rules, invariant tiers |
 | `../../assets/writing.md` | step 4, before drafting | the writing rules for every text a person reads |
 | `../../assets/decisions.md` | step 3, before asking anything | the decision card: how to ask the user |
