@@ -31,7 +31,7 @@ Invoking `/submit` is consent for the full workflow: commit, push, create or edi
 PR, and push CI-fix commits. A narrower request such as "just commit" or "just push" is
 consent for exactly that. Confirm before stepping past it. Three actions always need
 fresh, explicit consent: pushing to the default branch, force-pushing, and marking a draft
-PR ready for review.
+PR ready for review. `/rebase` holds its own consent for the force-push that ends it.
 
 ## Workflow
 

@@ -10,4 +10,5 @@ Read this when you catch yourself skipping a step. If your reason is below, do t
 | "`-X theirs` or `-X ours` will clear this conflict fast." | They hide semantic divergence inside the hunk. Resolve by reading both sides. |
 | "This commit looks redundant. I'll drop it." | Dropping a commit changes the scope. Surface it and get the user's agreement first. |
 | "The rebase did not touch logic, so lint and tests can wait." | Replaying a change against new code is a logic change. Run them. |
+| "The lease was refused. I'll fetch and push again." | A refused lease means the remote holds commits the rebase never saw. A second push overwrites someone's work. Stop and ask. |
 | "This is the third round on this hunk. I'll push it anyway." | Three fights with the same hunk mean the approach is probably wrong on `new_base`. Stop and reframe with the user. |
