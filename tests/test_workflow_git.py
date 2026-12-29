@@ -88,3 +88,16 @@ class WorkflowGit(unittest.TestCase):
         peer = self.advance_remote()
         self.run_command("bash", "-ec", self.undo, reject=True)
         self.assertEqual(self.tip(), peer)
+
+    def test_cleanup_only_deletes_the_merged_head(self):
+        delete, = commands("next/references/inventory.md")
+        self.env["MERGED"] = self.old
+        self.run_command("bash", "-ec", delete)
+        self.assertEqual(self.git("ls-remote", "--heads", "origin", "refs/heads/topic"), "")
+
+    def test_cleanup_preserves_reused_branch(self):
+        delete, = commands("next/references/inventory.md")
+        self.env["MERGED"] = self.old
+        peer = self.advance_remote()
+        self.run_command("bash", "-ec", delete, reject=True)
+        self.assertEqual(self.tip(), peer)

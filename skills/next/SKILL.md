@@ -42,12 +42,12 @@ for example on a stray "merged". Nothing is removed before both steps pass.
    several pull requests, such as a stack. State the task in one line. If nothing names
    it, or more than one candidate fits, ask the user which task they mean, and stop.
 2. **Check that it is done.** Read the state of every pull request of the task from the
-   forge, such as `gh pr view <N> --json state,mergedAt,headRefName,headRefOid,baseRefName`.
+   forge, such as `gh pr view <N> --json state,mergedAt,headRepositoryOwner,headRepository,headRefName,headRefOid,baseRefName`.
    All merged: continue. In every other case remove nothing, say what you found, and ask:
    - **Open.** Give its checks and reviews. Ask whether the user meant another task.
    - **Closed without a merge.** Ask whether the work is abandoned.
    - **The user's words and the forge disagree.** Name the mismatch.
-3. **Sync the base.** Run `git fetch origin --prune`. Move the local base branch forward by
+3. **Sync the base.** Fetch the base from its verified remote. Move the local base branch forward by
    fast-forward only, and only in a clean checkout.
 4. **Take the inventory.** Read `references/inventory.md` now. List everything the task
    left, with the proof that it belongs to the task, its state, and the action: remove,
