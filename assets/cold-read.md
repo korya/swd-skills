@@ -1,15 +1,29 @@
 # Cold read: one reader who was not there
 
-A skill that writes a document for sign-off reads this file before it presents the
-document. `/spec` and `/blueprint` do.
+A skill that writes a document for sign-off reads this file when the document is
+written. `/spec` and `/blueprint` do.
 
 An author cannot see what the document leaves out. The author's context fills every gap,
 so the gap stays invisible. A reader who has only the document and the repo falls into
-each gap. The cold read puts that reader in front of the document before the user sees it.
+each gap. The cold read puts that reader in front of the document before the user signs it
+off.
+
+## Present first
+
+The user gets the document before the read returns. The user finds other problems than
+the reader does, and often finds a wrong direction sooner. So the two read at the same
+time, and the user never waits for the reader.
+
+1. Present the document, marked "Cold read pending". The skill's own step says what the
+   presentation holds.
+2. Start the read. Run it in the background when the host can.
+3. When the read returns, apply "Use the result" below and send the update.
+
+Nothing is built on the document before the update, unless the user says to start.
 
 ## Run it
 
-Start one subagent with a fresh context. A fork of this conversation or a resumed agent
+Start one subagent with a fresh context, after the document is presented. A fork of this conversation or a resumed agent
 carries your reasoning, so it is not a cold read.
 
 Give the subagent four things and nothing else:
@@ -22,8 +36,8 @@ Give the subagent four things and nothing else:
 Withhold your reasoning, your notes, the conversation, and what you expect it to find.
 
 A host without subagents cannot run a cold read. Never replace it with a second read in
-your own context. That read finds only what you already know. Write "Cold read: not run,
-this host has no subagents" in the note instead.
+your own context. That read finds only what you already know. Present the document with
+the line "Cold read: not run, this host has no subagents" instead.
 
 ## The brief
 
@@ -86,7 +100,16 @@ length are not findings. If you find nothing, say so.
    has read the new text. When a Blocker gets the verdict FIX, fix the document and then
    run one more cold read with a new subagent. Give the second reader the same four things
    and no word of the first read. Stop after the second read, unless a fix changes the
-   shape.
-5. **Write the note.** Present the document with a cold-read note of at most five lines.
-   The note gives the count of findings per verdict for each read, each REJECT with its
-   evidence, and each ASK. The user reads the document, not the review.
+   shape. Send the update for the first read before the second read starts. A
+   Blocker is news the user needs at once.
+5. **Send the update.** The user already has the document, so tell them what moved:
+   - the count of findings per verdict, for each read
+   - each change to the document that a reader of the first version must know, as "was"
+     and "now"
+   - each decision card that a finding changed, repeated in full, and each new card from
+     an ASK
+   - each REJECT, with its evidence
+
+   When nothing of substance moved, say so in one line. If the user answered a card that a
+   finding now changes, say so and ask that card again. The user reads the document, not
+   the review.
