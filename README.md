@@ -2,7 +2,7 @@
 
 ![The swd skills as six workbench stations covering the development cycle, with a /revise loop back](assets/hero.jpg)
 
-swd is a plugin of skills that take a change from a fuzzy request to a merged pull request. Each skill runs one stage: spec, plan, investigate, rebase, submit, review, revise, test, drift check, or cleanup after the merge. Eleven skills are shipped and one is planned. The plugin runs on Claude Code, Codex CLI, and any [Agent Plugins](https://agent-plugins.org/) client.
+swd is a plugin of skills that take a change from a fuzzy request to a merged pull request. Each skill runs one stage: spec, plan, investigate, document, rebase, submit, review, revise, test, drift check, or cleanup after the merge. Eleven skills are shipped and one is planned. The plugin runs on Claude Code, Codex CLI, and any [Agent Plugins](https://agent-plugins.org/) client.
 
 | Skill | What it does | Say |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ swd is a plugin of skills that take a change from a fuzzy request to a merged pu
 | **[/revise](./skills/revise)** | Answers review feedback instead of obeying it. It checks every claim against the code and the specs. Each finding gets a verdict with evidence: ACCEPT, PARTIAL, REJECT, or DEFER. Accepted items are fixed at the root, and the reply goes where the feedback lives. With `--verdict` it stops after the verdicts and waits. | "/revise", "address the review", "respond to the reviewer". |
 | **[/e2e-test](./skills/e2e-test)** | Tests the product the way its user does: a web app in the browser, a CLI through its binary, a library through consumer programs. It reports each case as PASS, FAILURE, or BLOCKED, and fixes nothing. | "/e2e-test", "test it as the end user", "test it in the browser". |
 | **[/drift](./skills/drift)** | Finds where the product and its specs disagree. It runs every criterion in the spec set against the product through its real surface, lists behaviour no criterion covers, and reports each with the run that shows it. Which side changes is the user's call. | "/drift", "drift check", "do the specs still match the product" |
-| **[/next](./skills/next)** | Closes out a merged pull request. It removes the branch, the worktree, and the scratch resources the task left, after it proves each removal safe. It asks before it touches anything else, and then names what to work on next. | "/next", "merged, clean up", "what is next?" |
+| **[/next](./skills/next)** | Closes out a merged pull request. It first names the task and checks on the forge that it is merged, and it asks when either is unclear. Then it removes the branch, the worktree, and the scratch resources the task left, after it proves each removal safe. It asks before it touches anything else, and names what to work on next. | "/next", "merged, clean up", "what is next?" |
 | **/implement** | Runs an approved blueprint step by step, with tests per step. This one is still on the drawing board. | Nothing yet. Progress is in [#27](https://github.com/korya/swd-skills/issues/27). |
 
 In Claude Code, type the slash command or say one of the triggers. In Codex, every skill is a namespaced mention, such as `$swd:spec` or `$swd:submit`.
@@ -41,11 +41,14 @@ The first command registers `github.com/korya/swd-skills` as a marketplace. The 
 
 ## Update
 
-**Claude Code:**
+**Claude Code**, in the shell:
 
 ```sh
-/plugin marketplace update swd
+claude plugin marketplace update swd
+claude plugin update swd@swd
 ```
+
+The first command refreshes the marketplace listing and leaves the installed plugin at its version. The second installs the new version. Restart Claude Code to load it. Claude Code does not update a third-party marketplace by itself, unless you turn auto-update on for it in `/plugin`.
 
 **Codex CLI:**
 
@@ -57,7 +60,7 @@ The Codex command refreshes the Git snapshot and the installed copy under `~/.co
 
 ## Other hosts
 
-The skills are portable, and the packaging is not. OpenCode, pi, Grok Build, and Muse Code read a `SKILL.md` with YAML frontmatter, but none of them installs this plugin. The `skills` CLI from [skills.sh](https://www.skills.sh/korya/swd-skills) copies the nine skills into the agent's skills directory:
+The skills are portable, and the packaging is not. OpenCode, pi, Grok Build, and Muse Code read a `SKILL.md` with YAML frontmatter, but none of them installs this plugin. The `skills` CLI from [skills.sh](https://www.skills.sh/korya/swd-skills) copies the skills into the agent's skills directory:
 
 ```sh
 npx skills add korya/swd-skills
@@ -105,9 +108,10 @@ Codex copies the plugin into `~/.codex/plugins/cache/`, so your edits are not li
 ```sh
 python3 scripts/validate.py
 python3 -m unittest discover -s tests
+python3 scripts/prose-lint.py --strict README.md assets skills
 ```
 
-The validator checks both manifests and every skill. The tests cover the validator itself and the prose linter. CI runs both, each host's own validator, and the prose linter on the skills and `assets/`.
+The validator checks both manifests and every skill. The tests cover the validator, the prose linter, and the guard hook. The linter checks the README, the assets, and the skills against the writing rules. CI runs all three. It also runs each host's own validator, and a lint of the skills against the Agent Skills spec.
 
 Codex loads at most 8,000 bytes of a `SKILL.md`, frontmatter included, and drops the rest without a warning. It also cuts a description past 1,024 characters in its catalog ([#10](https://github.com/korya/swd-skills/issues/10)). The validator prints each skill's budget, warns from 90% of a limit, and fails the build past it. Keep `SKILL.md` a skeleton of steps, and put the depth into `references/` files that the skill reads at the step that needs them.
 
@@ -133,7 +137,7 @@ assets/
 scripts/
   validate.py        # manifest and budget checks, run by CI on every push
   prose-lint.py      # mechanical check of the writing rules, run by CI on skills and assets
-tests/               # unit tests for the validator and the linter
+tests/               # unit tests for the validator, the linter, and the guard hook
 evals/               # per-skill eval fixtures and benchmarks, in the skill-creator format
 LICENSE              # AGPL-3.0-or-later
 ```
@@ -148,10 +152,13 @@ Each host reads its own manifest. Claude Code reads `.claude-plugin/marketplace.
 
 - the two manifests name the same version
 - the marketplace lists exactly the skills in `skills/`
+- every reference file is named in its `SKILL.md`, and every named file exists
 - no skill names a host-specific tool
 - every `SKILL.md` fits Codex's budget
 
-`assets/writing.md` holds the writing rules for every skill and every document a skill writes. The claim comes first, sentences stay short, and each concept has one term. `scripts/prose-lint.py` checks the mechanical half of those rules. It warns when a text is over a length rule and fails only past a wider limit. CI runs it with `--strict` on the skills and the rule file, so the plugin's own text meets the rules exactly. Each skill has an eval under `evals/` that measures a rewrite against the previous version.
+`assets/writing.md` holds the writing rules for every skill and every document a skill writes. The claim comes first, sentences stay short, and each concept has one term. `scripts/prose-lint.py` checks the mechanical half of those rules. It warns when a text is over a length rule and fails only past a wider limit. CI runs it with `--strict` on the README, the assets, and the skills, so the plugin's own text meets the rules exactly.
+
+Every skill but `/next` has an eval under `evals/` that measures a rewrite against the previous version. `/next` is new and has none yet. The cold read has its own eval, with planted defects and a benchmark of reader models.
 
 `assets/cold-read.md` holds the cold read. `/spec` and `/blueprint` present their document first. Then one subagent with a fresh context reads the document and the repo, while the user reads too. The subagent runs on Opus 5.6 at medium effort where the host offers it. It checks every claim against the code and paraphrases the document last. The author gives each finding a verdict, fixes the document, and tells the user what changed.
 
