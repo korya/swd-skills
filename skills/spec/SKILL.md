@@ -21,6 +21,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 |---|---|---|
 | `references/format.md` | step 1, when the repo has no spec convention | the default location, file shape, ID rules, invariant tiers |
 | `../../assets/writing.md` | step 4, before drafting | the writing rules for every text a person reads |
+| `../../assets/decisions.md` | step 3, before asking anything | the decision card: how to ask the user |
 | `../../assets/cold-read.md` | step 6 | the cold read: one fresh reader, the brief, the verdicts |
 
 ## Workflow
@@ -35,7 +36,8 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
    invariants touched. Distill candidate goals and constraints. Inventory the unknowns.
 3. **Ask what blocks the shape.** Split the unknowns. Answers that change the spec's
    structure (who it serves, where its boundary sits, what success is) are asked as one
-   batched round of questions. Then wait. Everything else proceeds as a marked assumption
+   batched round of decision cards. Read `../../assets/decisions.md` for the card. Then
+   wait. Everything else proceeds as a marked assumption
    or an open question in the draft. Zero silent inventions.
 4. **Draft** per the format. Read `../../assets/writing.md` first. Write the overview and
    goals, the non-goals, and the user-observable behavior. The overview's first sentence
@@ -57,8 +59,8 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 6. **Cold read.** Read `../../assets/cold-read.md` now. One fresh subagent reads the spec
    and the repo with none of your context. Give each finding a verdict, fix the spec, and
    lint it again.
-7. **Present and gate.** Deliver the spec with the cold-read note and its open questions
-   surfaced. A spec is a contract, so the user signs off before anything downstream builds
+7. **Present and gate.** Deliver the spec with the cold-read note, and each open question
+   as a decision card. A spec is a contract, so the user signs off before anything downstream builds
    on it. Committing and PR-ing it is `/submit`'s job, on request.
 
 ## Definition of done
