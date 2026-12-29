@@ -20,6 +20,7 @@ file at the step named.
 |---|---|---|
 | `references/chain.md` | step 4 | the 5-whys chain with evidence per link, cause labels and falsification, the assumption list |
 | `references/fix.md` | step 8 | the two fix proposals, the counterfactual, prevention, the report structure |
+| `../../assets/decisions.md` | step 11, when the report asks the user anything | the decision card: how to ask the user |
 | `../../assets/writing.md` | step 11, before writing the report | the writing rules for every text a person reads |
 | `references/rationalizations.md` | when tempted to skip a step | why each shortcut fails |
 

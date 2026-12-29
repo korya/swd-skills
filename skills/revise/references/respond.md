@@ -45,6 +45,6 @@ the reply on the thread says "proposed", not "filed", until then.
 ## The report
 
 An inverted pyramid. Counts and the table first. Then the open NEEDS-INPUT questions, the
-ones blocking a verdict. Then the ticket drafts, the list of commits made, and the
+ones blocking a verdict, each as a decision card per `../../assets/decisions.md`. Then the ticket drafts, the list of commits made, and the
 re-submission status from the `/submit` mechanics: checks, PR revalidation, CI. A reader who
 stops after the table knows what happened to every finding.

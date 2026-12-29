@@ -25,6 +25,7 @@ file at the step named.
 | `references/plan.md` | step 8 | the counterfactual, the plan structure, the definition of done |
 | `../../assets/writing.md` | step 9, before writing the plan | the writing rules for every text a person reads |
 | `../../assets/cold-read.md` | step 10 | the cold read: one fresh reader, the brief, the verdicts |
+| `../../assets/decisions.md` | step 11 | the decision card: how to ask the user |
 | `references/rationalizations.md` | when tempted to skip a step | why each shortcut fails |
 
 ## Workflow
@@ -54,8 +55,8 @@ file at the step named.
 10. **Cold read.** Read `../../assets/cold-read.md` now. One fresh subagent reads the
     plan and the repo with none of your context. Give each finding a verdict, fix the
     plan, and lint it again.
-11. **Present and gate.** Present the plan with the cold-read note. Ask the open
-    questions and wait. An architectural deviation, a spec change, or a risky migration
+11. **Present and gate.** Read `../../assets/decisions.md` now. Present the plan with the
+    cold-read note. Ask each open question as a decision card, and wait. An architectural deviation, a spec change, or a risky migration
     needs explicit approval before implementation. Never proceed on auto mode.
 
 ## Definition of done

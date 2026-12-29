@@ -59,4 +59,5 @@ The report is an inverted pyramid in this order:
 5. **Siblings.** A list, with severity.
 6. **Fix proposals.** Symptom fix, root-cause fix, recommendation, counterfactual.
 7. **Prevention.** Test, guardrail, doc update.
-8. **Open questions.** Anything that needs user input before implementation.
+8. **Open questions.** Anything that needs user input before implementation, each as a
+   decision card per `../../assets/decisions.md`.

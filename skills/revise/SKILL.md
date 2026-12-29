@@ -17,6 +17,7 @@ file at the step named.
 | File | Read at | Holds |
 |---|---|---|
 | `references/triage.md` | step 2 | cross-validation per claim, the scope fence, the premature-optimization test |
+| `../../assets/decisions.md` | step 3, when a finding is NEEDS-INPUT | the decision card: how to ask the user |
 | `references/respond.md` | step 5 | the decision table, per-thread replies, ticket drafts, the report |
 | `../../assets/writing.md` | step 5, before writing any reply or the report | the writing rules for every text a person reads |
 | `references/rationalizations.md` | when tempted to just accept, silently drop, or drive-by | why each shortcut fails |
@@ -54,7 +55,7 @@ marking the PR ready, or force-pushing always needs fresh, explicit consent.
    actual code, run the cheap experiment, and open the doc the finding appeals to. Cite
    what you find.
 3. **Verdict.** Assign a verdict to each finding. Collect the NEEDS-INPUT questions, ask
-   them together, and wait. Publish the full decision table before changing any code.
+   them together as decision cards, and wait. Publish the full decision table before changing any code.
 4. **Fix.** Implement ACCEPT and PARTIAL items at the root: the smallest change that
    satisfies the constraints, with no drive-bys. Commit per the `/submit` phase 2 rules.
 5. **Respond.** Read `references/respond.md` and `../../assets/writing.md` now. Reply where
