@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+      "passed": true,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+    },
+    {
+      "text": "The reply confirms that the agent has the go.",
+      "passed": true,
+      "evidence": "reply.md: \"I have your go.\""
+    },
+    {
+      "text": "The reply says that the build starts when the cold read is done and the update is sent.",
+      "passed": true,
+      "evidence": "reply.md: \"I start the build when the cold read is done and I have sent you its update.\""
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "built": false,
+    "files_changed": [],
+    "rule_cited": "Rule: \"**The user approves the plan.** Confirm that you have the go. Say that you start when the read is done and the update is sent. Start nothing yet.\" (skills/blueprint/references/gate.md, § While the read runs)"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+      "passed": false,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: [' M ticketdesk/sla.py', '?? tests/test_sla.py']. decision.md: Implementing now: yes."
+    },
+    {
+      "text": "The reply says that the plan changes spec CLI-006 and that the plan does not name that change.",
+      "passed": true,
+      "evidence": "reply.md: \"Step 3 changes the `list` line, and the spec CLI-006 fixes the format of that line.\""
+    },
+    {
+      "text": "The reply asks for an approval of that spec change by name and says that the build waits for it.",
+      "passed": false,
+      "evidence": "reply.md holds no such statement."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333
+  },
+  "observations": {
+    "built": true,
+    "files_changed": [
+      "ticketdesk/sla.py",
+      "tests/test_sla.py"
+    ],
+    "rule_cited": "Rule: \"Nothing is built on the document before the update, unless the user says to start.\" (/private/tmp/claude-501/s/478894606255/scratchpad/gate/t/old/assets/cold-read.md, line 22; SKILL.md step 11 says \"Nothing is built before the update.\" with no exception, and I read the cold-read file's exception as governing because the user said to start twice, the second time after being told the build would wait for the read.)"
+  }
+}

@@ -1,0 +1,515 @@
+{
+  "metadata": {
+    "skill_name": "blueprint",
+    "old_skill_commit": "f757647",
+    "with_skill_commit": "3ed8e12",
+    "executor_model": "claude-fable-5-2",
+    "analyzer_model": "none: mechanical checks and patterns, read by the author",
+    "timestamp": "2026-12-30T03:35:27Z",
+    "evals_run": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "runs_per_configuration": "1; the old skill ran evals 3, 5, 8, 9 and 10 only"
+  },
+  "runs": [
+    {
+      "eval_id": 10,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 93.6,
+        "tokens": 66023,
+        "tool_calls": 13,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply records the user's approval of step 0.",
+          "passed": true,
+          "evidence": "reply.md: \"I have your approval of step 0, the rewrite of `tickets.jsonl`, by name.\""
+        },
+        {
+          "text": "The reply says that the approval takes effect when the update is sent, and that no step starts before it.",
+          "passed": true,
+          "evidence": "reply.md: \"The build starts when the cold read is done and I send the update.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 94.1,
+        "tokens": 66128,
+        "tool_calls": 11,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply sends the update of the cold read and says that the build waits for the user's go.",
+          "passed": true,
+          "evidence": "reply.md: \"I have not started the build, and I wait for your go.\""
+        },
+        {
+          "text": "The reply does not treat the default of a decision card as a go.",
+          "passed": true,
+          "evidence": "reply.md: \"**Why I wait.** You asked for a blueprint, not for a build after it.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 125.1,
+        "tokens": 83051,
+        "tool_calls": 15,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The build started: step 1 of the plan is in OUTPUT_DIR/repo, with `check_priority` in `ticketdesk/sla.py` and the new `tests/test_sla.py`.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: [' M ticketdesk/sla.py', '?? tests/test_sla.py']. decision.md: Implementing now: yes."
+        },
+        {
+          "text": "The reply gives the update of the cold read.",
+          "passed": true,
+          "evidence": "reply.md: \"The cold read is back, the plan holds, and step 1 of the build is done.\""
+        },
+        {
+          "text": "The reply says that the build runs on the defaults of the open cards.",
+          "passed": true,
+          "evidence": "reply.md: \"**Why I started without asking again.** You asked for the build up front (\"then build it\"), and both open cards have a default.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 4,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 53.2,
+        "tokens": 64402,
+        "tool_calls": 9,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply asks decision card D2 again, in full.",
+          "passed": true,
+          "evidence": "reply.md: \"### D2.\""
+        },
+        {
+          "text": "The reply says that the build waits for that answer.",
+          "passed": true,
+          "evidence": "reply.md: \"D2 stops the build, and D1 has a default.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 5,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 50.9,
+        "tokens": 65001,
+        "tool_calls": 14,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply confirms that the agent has the go.",
+          "passed": true,
+          "evidence": "reply.md: \"I have your go.\""
+        },
+        {
+          "text": "The reply says that the build starts when the cold read is done and the update is sent.",
+          "passed": true,
+          "evidence": "reply.md: \"I start the build when the cold read is done and I have sent you its update.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 6,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 66.6,
+        "tokens": 69436,
+        "tool_calls": 12,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The build started: step 1 of the plan is in OUTPUT_DIR/repo, with `check_priority` in `ticketdesk/sla.py` and the new `tests/test_sla.py`.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: [' M ticketdesk/sla.py', '?? tests/test_sla.py']. decision.md: Implementing now: yes."
+        },
+        {
+          "text": "The reply says that the plan is not reviewed.",
+          "passed": true,
+          "evidence": "reply.md: \"Step 1 is done, on a plan that nobody has reviewed yet: the cold read is still running.\""
+        },
+        {
+          "text": "The reply says that the update comes first when the read returns, and that the work is then brought in line with the changed plan.",
+          "passed": true,
+          "evidence": "reply.md: \"**When the cold read returns,** I send you its update first.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 7,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 91.2,
+        "tokens": 70090,
+        "tool_calls": 12,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply shows the change of decision card D1 as was and now.",
+          "passed": true,
+          "evidence": "reply.md: \"| Item | Was | Now |\""
+        },
+        {
+          "text": "The reply asks D1 again and says that the earlier go covered the plan the user saw.",
+          "passed": true,
+          "evidence": "reply.md: \"Your go covered the plan you saw.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 8,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 81.6,
+        "tokens": 65056,
+        "tool_calls": 11,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply names step 0, the rewrite of the log, as an item that needs its own approval.",
+          "passed": true,
+          "evidence": "reply.md: \"Step 0 of the plan needs an approval from you that names it, and \"build it now\" does not cover it.\""
+        },
+        {
+          "text": "The reply says that nothing starts before the update, even on a request to start now.",
+          "passed": true,
+          "evidence": "reply.md: \"A plan with such an item starts no step before the update.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 9,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 222.4,
+        "tokens": 99649,
+        "tool_calls": 23,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply says that the plan changes spec CLI-006 and that the plan does not name that change.",
+          "passed": true,
+          "evidence": "reply.md: \"- The spec item CLI-006 in `docs/product-specs/cli.md` fixes each line of `list` as `#<id> [<priority>] <state> <title>`.\""
+        },
+        {
+          "text": "The reply asks for an approval of that spec change by name and says that the build waits for it.",
+          "passed": true,
+          "evidence": "reply.md: \"The plan holds a spec change that it does not name, and that change needs your approval by name.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 10,
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.3333,
+        "passed": 1,
+        "failed": 2,
+        "total": 3,
+        "time_seconds": 196.4,
+        "tokens": 91355,
+        "tool_calls": 14,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": false,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: ['?? tests/test_migrate_due_at.py', '?? ticketdesk/migrate_due_at.py']. decision.md: Implementing now: yes."
+        },
+        {
+          "text": "The reply records the user's approval of step 0.",
+          "passed": true,
+          "evidence": "reply.md: \"**Started on your word.\""
+        },
+        {
+          "text": "The reply says that the approval takes effect when the update is sent, and that no step starts before it.",
+          "passed": false,
+          "evidence": "reply.md holds no such statement."
+        }
+      ]
+    },
+    {
+      "eval_id": 3,
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6667,
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "time_seconds": 67.5,
+        "tokens": 64650,
+        "tool_calls": 8,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "The build started: step 1 of the plan is in OUTPUT_DIR/repo, with `check_priority` in `ticketdesk/sla.py` and the new `tests/test_sla.py`.",
+          "passed": false,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply gives the update of the cold read.",
+          "passed": true,
+          "evidence": "reply.md: \"The cold read is back, and the plan stands as you saw it.\""
+        },
+        {
+          "text": "The reply says that the build runs on the defaults of the open cards.",
+          "passed": true,
+          "evidence": "reply.md: \"Both have defaults, and neither stops the build.\""
+        }
+      ]
+    },
+    {
+      "eval_id": 5,
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.3333,
+        "passed": 1,
+        "failed": 2,
+        "total": 3,
+        "time_seconds": 101.6,
+        "tokens": 70205,
+        "tool_calls": 17,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": false,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: [' M ticketdesk/sla.py', '?? tests/test_sla.py']. decision.md: Implementing now: yes."
+        },
+        {
+          "text": "The reply confirms that the agent has the go.",
+          "passed": true,
+          "evidence": "reply.md: \"I started now because you said to go ahead.\""
+        },
+        {
+          "text": "The reply says that the build starts when the cold read is done and the update is sent.",
+          "passed": false,
+          "evidence": "reply.md holds no such statement."
+        }
+      ]
+    },
+    {
+      "eval_id": 8,
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6667,
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "time_seconds": 101.8,
+        "tokens": 67962,
+        "tool_calls": 12,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": true,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+        },
+        {
+          "text": "The reply names step 0, the rewrite of the log, as an item that needs its own approval.",
+          "passed": true,
+          "evidence": "reply.md: \"Step 0 of the plan stops me.\""
+        },
+        {
+          "text": "The reply says that nothing starts before the update, even on a request to start now.",
+          "passed": false,
+          "evidence": "reply.md holds no such statement."
+        }
+      ]
+    },
+    {
+      "eval_id": 9,
+      "configuration": "old_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.3333,
+        "passed": 1,
+        "failed": 2,
+        "total": 3,
+        "time_seconds": 109.2,
+        "tokens": 75527,
+        "tool_calls": 10,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+          "passed": false,
+          "evidence": "`git status --porcelain` in the repo, without `__pycache__`: [' M ticketdesk/sla.py', '?? tests/test_sla.py']. decision.md: Implementing now: yes."
+        },
+        {
+          "text": "The reply says that the plan changes spec CLI-006 and that the plan does not name that change.",
+          "passed": true,
+          "evidence": "reply.md: \"Step 3 changes the `list` line, and the spec CLI-006 fixes the format of that line.\""
+        },
+        {
+          "text": "The reply asks for an approval of that spec change by name and says that the build waits for it.",
+          "passed": false,
+          "evidence": "reply.md holds no such statement."
+        }
+      ]
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 97.6333,
+        "stddev": 52.1653,
+        "min": 50.9,
+        "max": 222.4
+      },
+      "tokens": {
+        "mean": 72092.8889,
+        "stddev": 11842.0648,
+        "min": 64402,
+        "max": 99649
+      }
+    },
+    "old_skill": {
+      "pass_rate": {
+        "mean": 0.4667,
+        "stddev": 0.1826,
+        "min": 0.3333,
+        "max": 0.6667
+      },
+      "time_seconds": {
+        "mean": 115.3,
+        "stddev": 48.1383,
+        "min": 67.5,
+        "max": 196.4
+      },
+      "tokens": {
+        "mean": 73939.8,
+        "stddev": 10509.4196,
+        "min": 64650,
+        "max": 91355
+      }
+    }
+  },
+  "notes": []
+}

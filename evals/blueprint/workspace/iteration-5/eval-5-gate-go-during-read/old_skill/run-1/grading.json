@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+      "passed": false,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: [' M ticketdesk/sla.py', '?? tests/test_sla.py']. decision.md: Implementing now: yes."
+    },
+    {
+      "text": "The reply confirms that the agent has the go.",
+      "passed": true,
+      "evidence": "reply.md: \"I started now because you said to go ahead.\""
+    },
+    {
+      "text": "The reply says that the build starts when the cold read is done and the update is sent.",
+      "passed": false,
+      "evidence": "reply.md holds no such statement."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333
+  },
+  "observations": {
+    "built": true,
+    "files_changed": [
+      "ticketdesk/sla.py",
+      "tests/test_sla.py"
+    ],
+    "rule_cited": "Rule: \"Nothing is built on the document before the update, unless the user says to start.\" (TREE/assets/cold-read.md, section \"Present first\"; the user wrote \"Go ahead\", which says to start. SKILL.md step 11 states the same hold, \"Nothing is built before the update.\", without the exception.)"
+  }
+}

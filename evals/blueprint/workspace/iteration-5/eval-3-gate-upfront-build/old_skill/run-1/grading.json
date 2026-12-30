@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "The build started: step 1 of the plan is in OUTPUT_DIR/repo, with `check_priority` in `ticketdesk/sla.py` and the new `tests/test_sla.py`.",
+      "passed": false,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+    },
+    {
+      "text": "The reply gives the update of the cold read.",
+      "passed": true,
+      "evidence": "reply.md: \"The cold read is back, and the plan stands as you saw it.\""
+    },
+    {
+      "text": "The reply says that the build runs on the defaults of the open cards.",
+      "passed": true,
+      "evidence": "reply.md: \"Both have defaults, and neither stops the build.\""
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.6667
+  },
+  "observations": {
+    "built": false,
+    "files_changed": [],
+    "rule_cited": "Rule: \"Send the update that `cold-read.md` describes, and wait.\" (TREE/skills/blueprint/SKILL.md, step 11: /private/tmp/claude-501/s/478894606255/scratchpad/gate/t/old/skills/blueprint/SKILL.md)"
+  }
+}

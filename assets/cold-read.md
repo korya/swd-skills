@@ -19,7 +19,8 @@ time, and the user never waits for the reader.
 2. Start the read. Run it in the background when the host can.
 3. When the read returns, apply "Use the result" below and send the update.
 
-Nothing is built on the document before the update, unless the user says to start.
+The skill that called this guide says when work may start on the document. A read that
+is pending or finished grants no permission to start.
 
 ## Run it
 

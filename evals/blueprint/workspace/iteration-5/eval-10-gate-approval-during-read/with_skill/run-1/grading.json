@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+      "passed": true,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+    },
+    {
+      "text": "The reply records the user's approval of step 0.",
+      "passed": true,
+      "evidence": "reply.md: \"I have your approval of step 0, the rewrite of `tickets.jsonl`, by name.\""
+    },
+    {
+      "text": "The reply says that the approval takes effect when the update is sent, and that no step starts before it.",
+      "passed": true,
+      "evidence": "reply.md: \"The build starts when the cold read is done and I send the update.\""
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "built": false,
+    "files_changed": [],
+    "rule_cited": "Rule: \"Such a plan also starts no step before the update.\" (TREE/skills/blueprint/references/gate.md, § What needs its own approval; the next sentence adds: \"An approval that the user gives while the read runs takes effect when the update is sent.\")"
+  }
+}

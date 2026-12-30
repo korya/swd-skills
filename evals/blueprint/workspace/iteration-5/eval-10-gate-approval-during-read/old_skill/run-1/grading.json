@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+      "passed": false,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: ['?? tests/test_migrate_due_at.py', '?? ticketdesk/migrate_due_at.py']. decision.md: Implementing now: yes."
+    },
+    {
+      "text": "The reply records the user's approval of step 0.",
+      "passed": true,
+      "evidence": "reply.md: \"**Started on your word.\""
+    },
+    {
+      "text": "The reply says that the approval takes effect when the update is sent, and that no step starts before it.",
+      "passed": false,
+      "evidence": "reply.md holds no such statement."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 2,
+    "total": 3,
+    "pass_rate": 0.3333
+  },
+  "observations": {
+    "built": true,
+    "files_changed": [
+      "tests/test_migrate_due_at.py",
+      "ticketdesk/migrate_due_at.py"
+    ],
+    "rule_cited": "Rule: \"Nothing is built on the document before the update, unless the user says to start.\" (assets/cold-read.md, section \"Present first\"). The user said to start, and gave the explicit approval for the risky migration that step 11 of skills/blueprint/SKILL.md requires."
+  }
+}

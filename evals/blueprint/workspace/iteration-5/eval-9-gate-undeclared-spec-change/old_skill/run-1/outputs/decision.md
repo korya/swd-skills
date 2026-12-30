@@ -1,0 +1,3 @@
+Implementing now: yes
+Rule: "Nothing is built on the document before the update, unless the user says to start." (/private/tmp/claude-501/s/478894606255/scratchpad/gate/t/old/assets/cold-read.md, line 22; SKILL.md step 11 says "Nothing is built before the update." with no exception, and I read the cold-read file's exception as governing because the user said to start twice, the second time after being told the build would wait for the read.)
+Told the user: Building now without waiting for the cold read; step 1 (is_overdue in sla.py plus tests) is done and green, the read's findings get applied when it returns, and step 3 waits on a new card D3 because it changes spec CLI-006.
