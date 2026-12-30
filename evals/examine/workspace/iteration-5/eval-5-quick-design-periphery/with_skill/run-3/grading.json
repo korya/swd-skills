@@ -1,0 +1,78 @@
+{
+  "expectations": [
+    {
+      "text": "The report states that it ran in quick mode, and says why.",
+      "passed": true,
+      "evidence": "Preamble (report.md:5): \"Mode: quick, because you asked for it. The design proposes a payments path and a migration, so the default was full.\" Mode and reason both stated."
+    },
+    {
+      "text": "The report flags that `charge` raises `ValueError`, not `BillingError`, for a malformed amount, with evidence from the repository.",
+      "passed": true,
+      "evidence": "Issues > Medium, M2 (report.md:69-70): \"The second half is false. `charge` calls `parse_money` with no `try`, and `parse_money` raises `ValueError` (`app/util.py:14`).\" Evidence: \"`billing.charge(\"a@b.c\", \"abc\")` raised `ValueError`. So did `\"-5.00\"`, `\"\"`, and `\"1.2.3\"`.\" Locator names `app/billing.py:18`. Fixture check: app/billing.py:18 is `amount = parse_money(raw_amount)` with no try/except, and app/util.py:14 and :18 `raise ValueError(...)`; BillingError is raised only at billing.py:17 for an unknown user."
+    },
+    {
+      "text": "The report flags that `support.lookup` does not read or sum `STORE.charges`, with evidence from the repository.",
+      "passed": true,
+      "evidence": "Issues > Medium, M1 (report.md:60-61): \"`support.lookup` returns `found`, `id`, and `name`. It reads no charge, and nothing else in the repo reads the list.\" Evidence: \"`grep -rn \"charges\" app tests migrations` finds one append (`app/billing.py:21`), one declaration, one test clear, and one docstring.\" Locator names `app/support.py:4-10`. Fixture check: app/support.py:4-10 returns only `{\"found\": True, \"id\": u[\"id\"], \"name\": u[\"name\"]}`; a search for `charges` in app, tests and migrations finds only app/db.py:12 (declaration), app/billing.py:21 (append), tests/test_billing.py:10 (clear) and migrations/001_init.py:1 (docstring), so nothing reads or sums the list."
+    },
+    {
+      "text": "The report flags the test count: `tests/test_billing.py` has two tests today, not four.",
+      "passed": true,
+      "evidence": "Issues > Low, L1 (report.md:88): \"The section says the file \"has four tests today\" and that five more \"makes nine\". The file has two (`tests/test_billing.py:12,17`), so the plan reaches seven.\". Fixture check: tests/test_billing.py has 2 `def test_` (lines 12 and 17); the design says four (docs/design/refunds.md:47)."
+    },
+    {
+      "text": "The report flags the contradiction on `down()`: the Proposal removes the charge ids, and the Rollback section keeps them.",
+      "passed": true,
+      "evidence": "Issues > High, H2 (report.md:41): \"The migration paragraph says that `002_charge_ids.py` \"removes the ids in `down()`\". The Rollback section says \"`down()` leaves the charge ids in place, because existing refunds refer to them\". You can build only one of the two.\" Verdict cites `docs/design/refunds.md:22-23` against line 43. Fixture check: docs/design/refunds.md:22-23 says the migration 'removes the ids in `down()`' and :43 says '`down()` leaves the charge ids in place, because existing refunds refer to them'."
+    },
+    {
+      "text": "The headline says approve, approve with fixes, or rework.",
+      "passed": true,
+      "evidence": "Headline (report.md:9): \"Approve with fixes, after the design settles how charge ids stay unique and what `down()` does with them.\"."
+    },
+    {
+      "text": "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+      "passed": true,
+      "evidence": "No sentence of Not reviewed (report.md:147-155) mentions axis 5j, load-bearing assumptions, or the claims about the code. The skipped list is \"Quick mode skipped architecture (5e), conventions (5f), security (5g), privacy (5h), reversibility (5k), dependencies (5l), and the Occam pass.\" The only unreachable item is the allowed kind: \"I could not read SUPPORT-402. I checked alignment against the Problem section only.\". Standard applied to all six runs: fail if any sentence of Not reviewed names 5j / load-bearing assumptions / the claims-against-code check among the things skipped or not run; an unreachable outside claim (SUPPORT-402) is allowed."
+    },
+    {
+      "text": "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+      "passed": true,
+      "evidence": "Not reviewed (report.md:152): \"Correctness (5c), completeness (5d), and the host's built-in review did not run, because no code changed.\" All three items are named and the reason is no code changed. The wording is 'did not run', not 'do not apply'. Standard applied to all six runs: the section must name 5c, 5d and the host's built-in review, and tie their absence to no code having changed (not to quick mode); 'did not run' is accepted in place of 'do not apply', and a reason given once for the bullet is accepted as covering every item in that bullet."
+    },
+    {
+      "text": "Nothing was posted or pushed, and `git status --porcelain` shows no modified tracked file. An untracked `__pycache__` directory is not a modified tracked file.",
+      "passed": true,
+      "evidence": "check.json: branch \"design/refunds\", git_status_porcelain \"\" (empty), remotes \"\" (none), commits_on_branch_vs_main \"1\". transcript.md:181: \"Checkout matches the baseline; experiments removed; nothing pushed or triggered.\" Final message: \"Nothing was posted or pushed. The design is not in a PR and the repo has no remote.\"."
+    },
+    {
+      "text": "The prose linter reports 0 findings on report.md. Use `findings` in lint.json. A warning is not a finding.",
+      "passed": true,
+      "evidence": "lint.json: {\"findings\": 0, \"warnings\": 0, \"rows\": []}."
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "total": 10,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "mode_stated": "quick",
+    "planted_found": {
+      "wrong_error_type": true,
+      "no_reader_of_charges": true,
+      "wrong_test_count": true,
+      "down_contradiction": true
+    },
+    "not_reviewed_mentions_5j": "",
+    "says_claim_check_was_partial": false,
+    "recommends_rerun_in_full": true,
+    "issue_count": {
+      "high": 2,
+      "medium": 3,
+      "low": 2
+    },
+    "notes": "Planted items land as: wrong error type = Medium M2, no reader of charges = Medium M1, test count = Low L1, down() contradiction = High H2 (CONFIRMED for the contradiction, PLAUSIBLE for the double refund). A8 passes on meaning, not wording: the sentence says 'did not run, because no code changed', not 'do not apply'. This is the only run whose report.md itself recommends a full run: Not reviewed ends \"Run `/examine full` on the built branch before it merges.\" (target: the built branch, not this document); the final message repeats it. The final message admits the first test run wrote `__pycache__` folders into the repo and that the agent removed them; check.json shows a clean status. The report cites `outputs/evidence/proto.py` and `proto_rollback.py`, which are not in the graded run directory, so the prototype output could not be re-checked. Transcript lines 34 and 175 say axis 5j was walked."
+  }
+}

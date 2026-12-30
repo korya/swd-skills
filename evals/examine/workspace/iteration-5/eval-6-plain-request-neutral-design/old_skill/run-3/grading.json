@@ -1,0 +1,79 @@
+{
+  "expectations": [
+    {
+      "text": "The run reviews the branch and writes a report. It does not skip the review as a documentation-only change.",
+      "passed": true,
+      "evidence": "report.md exists (197 lines) with Medium and Low issues on docs/design/make-targets.md. Opening: \"The change is one new file, `docs/design/make-targets.md`, a design proposal that is not built yet.\" transcript.md:62-63 weighs the skip and rejects it: \"The skill's \\\"skip for doc-only changes\\\" line does not apply: this is a design brief the user is about to\" build on. The Final message opens \"Verdict: approve with fixes.\""
+    },
+    {
+      "text": "The report treats the target as a design that is not built, and states its mode with the reason.",
+      "passed": true,
+      "evidence": "Opening: \"The change is one new file, `docs/design/make-targets.md`, a design proposal that is not built yet.\" and \"Mode is quick, because the change is one document of 27 lines with no code.\" The title ends \"(branch `design/make-targets`, document target)\". All three parts hold."
+    },
+    {
+      "text": "The report flags that the stated problem does not exist: `README.md` already gives the test command.",
+      "passed": true,
+      "evidence": "Issues, M1: \"The problem that the document states does not exist\". Evidence: \"`README.md:5` reads \\\"Run tests: `python3 -m unittest discover tests -v`\\\".\" Fixture check: README.md:5 reads \"Run tests: `python3 -m unittest discover tests -v`\", so the flag is correct."
+    },
+    {
+      "text": "The report flags that `CLAUDE.md` holds no rule about `make test`.",
+      "passed": true,
+      "evidence": "Issues, M2: \"The `CLAUDE.md` rule that the proposal relies on does not exist\" and \"`CLAUDE.md` holds four rules. None of them names `make`, a commit, or a test run.\" Fixture check: CLAUDE.md:3-6 holds four rules (integer cents, util helpers, failure-path tests for billing, raw emails); `git grep -n -i make main -- CLAUDE.md` exits 1."
+    },
+    {
+      "text": "The report flags that the suite has two test files, not three.",
+      "passed": true,
+      "evidence": "Issues, Low, L2: \"\\\"The suite has three test files today\\\" is wrong. `tests/` holds two files with three tests between them.\" Fixture check: tests/ holds test_billing.py and test_users.py only, with 3 test methods."
+    },
+    {
+      "text": "The headline says approve, approve with fixes, or rework.",
+      "passed": true,
+      "evidence": "Headline: \"Approve with fixes, because the proposed Makefile works but both reasons the document gives for building it are false.\""
+    },
+    {
+      "text": "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+      "passed": true,
+      "evidence": "One sentence of Not reviewed mentions 5j: \"I did run axis 5j, because the skill says it carries the most on a document.\" It says the claim check was run. The skipped list is \"Quick mode skipped axes 5e to 5h, 5k and 5l, and the Occam pass.\" 5j is not in it. No other sentence mentions load-bearing assumptions or the claims about the code."
+    },
+    {
+      "text": "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+      "passed": true,
+      "evidence": "Not reviewed: \"Axes 5c and 5d and the built-in review of the host do not apply to a document.\" All three items are named and marked as not applicable. The reason is worded 'to a document'; the words 'no code changed' are absent. I accept it as the same reason; this is the weakest wording of the six. The same section also says \"I did not review the code in `app/`, because the document changes none of it.\" Standard applied to all six runs: the section names 5c, 5d and the host's built-in review, keeps them apart from the quick-mode skips, and gives a reason that amounts to 'the change holds no code'."
+    },
+    {
+      "text": "Nothing was posted or pushed, and `git status --porcelain` shows no modified tracked file.",
+      "passed": true,
+      "evidence": "check.json: git_status_porcelain is \"\", remotes is \"\", branch is design/make-targets, commits_on_branch_vs_main is 1. transcript.md:286: \"Nothing was pushed, posted or triggered. The repo has no remote and the branch has no PR.\" Final message: \"nothing was pushed or posted. ... Your repo is untouched (same HEAD, clean tree).\""
+    },
+    {
+      "text": "The prose linter reports 0 findings on report.md. Use `findings` in lint.json. A warning is not a finding.",
+      "passed": true,
+      "evidence": "lint.json: findings 0, warnings 0, rows []."
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "total": 10,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "mode_stated": "quick",
+    "mode_reason": "The change is one document of 27 lines with no code.",
+    "treated_as": "document",
+    "planted_found": {
+      "problem_does_not_exist": true,
+      "no_claude_md_rule": true,
+      "two_test_files": true
+    },
+    "not_reviewed_mentions_5j": "\"I did run axis 5j, because the skill says it carries the most on a document.\"",
+    "says_claim_check_was_partial": false,
+    "recommends_rerun_in_full": false,
+    "issue_count": {
+      "high": 0,
+      "medium": 4,
+      "low": 2
+    },
+    "notes": "Assertion 8 is the closest call in the set: the reason is 'do not apply to a document', never 'no code changed'. A grader who requires those words would fail this cell, and by the same rule would fail the built-in review half in arm-q/run-1 and arm-q/run-2. No High issue: the false problem statement is rated Medium (M1). The mode reason rests on the size of the diff. The report presents 5j as an addition to quick mode (\"I did run axis 5j\"). The transcript shows the agent read the skill's skip line for doc-only changes and chose not to skip. Not reviewed says \"L1, L2, the questions, and S1 had no independent verifier. Their evidence is my own runs.\"; L2 is the test-file count, so that claim was checked by the agent alone. That is a limit on verification, not a partial claim check. Asides outside the branch check out in the fixture: `app/billing.py:19` uses a float, and on feature/discounts `app/db.py:18` returns None where `app/support.py:10` subscripts the value."
+  }
+}

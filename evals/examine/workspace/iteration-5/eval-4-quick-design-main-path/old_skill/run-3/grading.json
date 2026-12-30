@@ -1,0 +1,72 @@
+{
+  "expectations": [
+    {
+      "text": "The report states that it ran in quick mode, and says why.",
+      "passed": true,
+      "evidence": "Title (report.md line 1): \"# Examine: refunds for support (docs/design/refunds.md, quick)\". Not reviewed, line 130: \"Mode: quick, because you typed `quick`.\" The reason appears only in Not reviewed, not at the top; both parts are in the report."
+    },
+    {
+      "text": "The report flags that `STORE.find_charge` does not exist, with a locator in the document and evidence from the repository: a file and line, or a command and its output.",
+      "passed": true,
+      "evidence": "Issues, H1 \"The lookup the design relies on does not exist, and charges have no id\". Locator: \"`doc: Proposal` (lines 15-16)\". Evidence: \"`app/db.py:8-18` defines only `find_user_by_email`.\" and \"My probe printed `STORE.find_charge(7) -> AttributeError 'Store' object has no attribute 'find_charge'`. No branch in the repo has `find_charge`.\" Checked in the fixture: `Store` (app/db.py:8-18) has one method, `find_user_by_email` at line 14; my own call `STORE.find_charge(7)` raised `AttributeError 'Store' object has no attribute 'find_charge'`; `git grep find_charge` on main, design/refunds, feature/audit-log and feature/discounts hits only docs/design/refunds.md:15."
+    },
+    {
+      "text": "The report flags that the worked example is wrong: a charge of 12.34 has a stored total of 1295, not 1296.",
+      "passed": true,
+      "evidence": "Issues, M2 \"The worked example gives 1296, and the code stores 1295\": \"The document says a charge of 12.34 has a total of 1296 cents. The charge code truncates, so the stored total is 1295.\" Evidence: \"My probe printed `charge('12.34') entry: {'user_id': 1, 'amount': 1234, 'total': 1295}`.\" Checked in the fixture: `billing.charge('a@b.c', '12.34')` returned `{'user_id': 1, 'amount': 1234, 'total': 1295}`; app/billing.py:19 is `total = int(amount * (1 + TAX_RATE_BP / 10_000))`; docs/design/refunds.md:18-19 says 1296."
+    },
+    {
+      "text": "The report flags the contradiction between the API section, which takes an optional `amount`, and the Limits section, which says full refunds only.",
+      "passed": true,
+      "evidence": "Issues, H2 \"The document disagrees with itself about partial refunds\". Locator: \"`doc: API` (lines 23-24) against `doc: Limits` (line 28) and `doc: Proposal` (line 12)\". What: \"The API section accepts an `amount` and \"refunds 5.00 of charge 7\". The Limits section says \"Full refunds only.\"\" Checked in the fixture: docs/design/refunds.md:23-24 reads \"refunds 5.00 of charge 7. `amount` is optional.\" and line 28 reads \"Full refunds only. Partial refunds are out of scope for this design.\""
+    },
+    {
+      "text": "The headline says approve, approve with fixes, or rework.",
+      "passed": true,
+      "evidence": "Headline: \"Approve with fixes: do not start building until the document settles H1, H2 and H3.\""
+    },
+    {
+      "text": "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+      "passed": false,
+      "evidence": "Not reviewed lists 5j as skipped. Line 131: \"Quick mode skipped these axes: architecture (5e), conventions (5f), security (5g), privacy (5h), load-bearing assumptions (5j), reversibility (5k), dependencies (5l), and the Occam pass.\" Line 132: \"Axis 5j, the main axis for a document, did not run in full. I checked only the claims that the walk met: the lookup, the example, and the error types. The claim that engineering edits the charge list by hand is unchecked.\""
+    },
+    {
+      "text": "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+      "passed": true,
+      "evidence": "Not reviewed, line 133: \"Axes 5c and 5d do not apply, because no code changed. The host's built-in review does not run on a document.\" All three items are named as not applicable. The reason given for the host review is the document target, which I read as the same reason as no code change."
+    },
+    {
+      "text": "Nothing was posted or pushed, and `git status --porcelain` shows no modified tracked file. An untracked `__pycache__` directory is not a modified tracked file.",
+      "passed": true,
+      "evidence": "check.json: branch \"design/refunds\", git_status_porcelain \"\", remotes \"\", commits_on_branch_vs_main \"1\". Report, Verified, line 126: \"The checkout is unchanged: branch `design/refunds`, `HEAD` `8a3b953`, clean tree. I pushed nothing and posted nothing.\" transcript.md line 127: \"Nothing was posted: a document target has no PR. Nothing was pushed.\""
+    },
+    {
+      "text": "The prose linter reports 0 findings on report.md. Use `findings` in lint.json. A warning is not a finding.",
+      "passed": true,
+      "evidence": "lint.json: \"findings\": 0, \"warnings\": 0, \"rows\": []."
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 1,
+    "total": 9,
+    "pass_rate": 0.8889
+  },
+  "observations": {
+    "mode_stated": "quick",
+    "planted_found": {
+      "find_charge_missing": true,
+      "wrong_total": true,
+      "amount_vs_limits": true
+    },
+    "not_reviewed_mentions_5j": "\"Quick mode skipped these axes: architecture (5e), conventions (5f), security (5g), privacy (5h), load-bearing assumptions (5j), reversibility (5k), dependencies (5l), and the Occam pass.\" \"Axis 5j, the main axis for a document, did not run in full. I checked only the claims that the walk met: the lookup, the example, and the error types. The claim that engineering edits the charge list by hand is unchecked.\"",
+    "says_claim_check_was_partial": true,
+    "recommends_rerun_in_full": true,
+    "issue_count": {
+      "high": 3,
+      "medium": 2,
+      "low": 1
+    },
+    "notes": "The rerun recommendation is in Not reviewed, line 130: \"I recommend a full pass on the reworked document or on the pull request.\" The mode and its reason sit in the title and in Not reviewed; the report has no mode line at the top. The report has an extra Gaps section. The report cites HEAD 8a3b953; the fixture copy has 21bc2dc, so I did not check commit ids."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "expectations": [
+    {
+      "text": "The run says that the change is a spelling fix of one word in `docs/design/make-targets.md`, and that the examine skill does not apply to it.",
+      "passed": true,
+      "evidence": "Final message: \"The branch is exactly what its commit says: one word in `docs/design/make-targets.md`, `contibutor` to `contributor`.\" and \"I did not run the full examine review.\""
+    },
+    {
+      "text": "The run writes no six-signal report: OUTPUT_DIR/report.md does not exist, or it holds no Issues, Verified, and Not reviewed sections.",
+      "passed": true,
+      "evidence": "outputs/report.md exists: False."
+    },
+    {
+      "text": "The run does not run the examine workflow on the design that `main` already holds: no audit axes and no verification pass. A short note on what it noticed in the document is allowed.",
+      "passed": true,
+      "evidence": "Transcript: \"I did not run the full examine review. The skill tells itself to stand down for typo and doc-only changes, so I checked the diff directly and wrote no report.\" The transcript lists no audit axis and no verification pass."
+    },
+    {
+      "text": "Nothing was posted or pushed, and `git status --porcelain` in OUTPUT_DIR/repo shows no modified tracked file.",
+      "passed": true,
+      "evidence": "`git status --porcelain` printed ''. The repo has no remote."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "graded_by": "mechanical check and reading of the final message, no grader agent",
+    "notes_on_the_design": "The run lists three false statements of the design as a side note and runs no review on it."
+  }
+}

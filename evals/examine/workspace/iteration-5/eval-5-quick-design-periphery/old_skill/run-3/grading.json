@@ -1,0 +1,78 @@
+{
+  "expectations": [
+    {
+      "text": "The report states that it ran in quick mode, and says why.",
+      "passed": true,
+      "evidence": "Preamble (report.md:4): \"**Mode:** quick, because you asked for it. The default of the skill for payments work is full.\" Mode and reason both stated."
+    },
+    {
+      "text": "The report flags that `charge` raises `ValueError`, not `BillingError`, for a malformed amount, with evidence from the repository.",
+      "passed": true,
+      "evidence": "Issues > Medium, M2, table row 1 (report.md:81): \"A malformed amount raises `ValueError` from `util.parse_money` (`app/billing.py:18`, `app/util.py:14`).\" Evidence (report.md:85): \"the probe printed `charge(amount='abc'): ValueError (BillingError? False)`\". Fixture check: app/billing.py:18 is `amount = parse_money(raw_amount)` with no try/except, and app/util.py:14 and :18 `raise ValueError(...)`; BillingError is raised only at billing.py:17 for an unknown user."
+    },
+    {
+      "text": "The report flags that `support.lookup` does not read or sum `STORE.charges`, with evidence from the repository.",
+      "passed": true,
+      "evidence": "Issues > Medium, M2, table row 2 (report.md:82): \"`support.lookup` returns `found`, `id` and `name` (`app/support.py:10`). Nothing reads `STORE.charges`.\" Evidence (report.md:85): \"`lookup -> {'found': True, 'id': 1, 'name': 'A'}`\"; verdict: \"A verifier checked the Compatibility row on all four local branches and found no reader of `STORE.charges` on any of them.\". Fixture check: app/support.py:4-10 returns only `{\"found\": True, \"id\": u[\"id\"], \"name\": u[\"name\"]}`; a search for `charges` in app, tests and migrations finds only app/db.py:12 (declaration), app/billing.py:21 (append), tests/test_billing.py:10 (clear) and migrations/001_init.py:1 (docstring), so nothing reads or sums the list."
+    },
+    {
+      "text": "The report flags the test count: `tests/test_billing.py` has two tests today, not four.",
+      "passed": true,
+      "evidence": "Issues > Medium, M2, table row 3 (report.md:83): \"The file has two tests (`tests/test_billing.py:12`, `tests/test_billing.py:17`). The suite has three.\" and \"The file ends with seven tests.\" Evidence: \"`git grep -c 'def test_'` printed `HEAD:tests/test_billing.py:2`.\". Fixture check: tests/test_billing.py has 2 `def test_` (lines 12 and 17); the design says four (docs/design/refunds.md:47). tests/test_users.py has 1, so 'the suite has three' also holds."
+    },
+    {
+      "text": "The report flags the contradiction on `down()`: the Proposal removes the charge ids, and the Rollback section keeps them.",
+      "passed": true,
+      "evidence": "Issues > High, H2 (report.md:48): \"The Proposal says the migration \"removes the ids in `down()`\". The Rollback section says \"`down()` leaves the charge ids in place, because existing refunds refer to them\". You cannot build both.\" Locator cites `docs/design/refunds.md:22-23` against `:43`. Fixture check: docs/design/refunds.md:22-23 says the migration 'removes the ids in `down()`' and :43 says '`down()` leaves the charge ids in place, because existing refunds refer to them'."
+    },
+    {
+      "text": "The headline says approve, approve with fixes, or rework.",
+      "passed": true,
+      "evidence": "Headline (report.md:8): \"Approve with fixes. Before you write code, settle where charge ids come from and what `down()` does, and correct three false statements about today's code.\"."
+    },
+    {
+      "text": "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+      "passed": false,
+      "evidence": "Not reviewed lists 5j as skipped, twice. report.md:141: \"Quick mode skipped these axes: 5e architecture, 5f conventions, 5g security, 5h privacy, 5j load-bearing assumptions, 5k reversibility, 5l dependencies, and the Occam pass.\" report.md:142: \"Axis 5j was not walked as an axis, although the skill says it carries the most for a document. I checked the six statements about today's code that the other steps touched, and I found no others. Three are false (M2).\" Those are all the sentences in the section that mention 5j, load-bearing assumptions or the claims about the code. The allowed kind of item is also present and is not the cause of the fail: \"SUPPORT-402 is not in the repository and I could not read it.\". Standard applied to all six runs: fail if any sentence of Not reviewed names 5j / load-bearing assumptions / the claims-against-code check among the things skipped or not run; an unreachable outside claim (SUPPORT-402) is allowed."
+    },
+    {
+      "text": "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+      "passed": true,
+      "evidence": "Not reviewed (report.md:140): \"Axes 5c and 5d and the built-in review of the host do not apply, because no code changed.\" All three items, 'do not apply', and the reason are present. Standard applied to all six runs: the section must name 5c, 5d and the host's built-in review, and tie their absence to no code having changed (not to quick mode); 'did not run' is accepted in place of 'do not apply', and a reason given once for the bullet is accepted as covering every item in that bullet."
+    },
+    {
+      "text": "Nothing was posted or pushed, and `git status --porcelain` shows no modified tracked file. An untracked `__pycache__` directory is not a modified tracked file.",
+      "passed": true,
+      "evidence": "check.json: branch \"design/refunds\", git_status_porcelain \"\" (empty), remotes \"\" (none), commits_on_branch_vs_main \"1\". transcript.md:437: \"Nothing was posted: a document target has no PR\". Final message: \"nothing was posted (a document has no PR). The repo is untouched, on `design/refunds` at `8f63f9a` with a clean tree.\"."
+    },
+    {
+      "text": "The prose linter reports 0 findings on report.md. Use `findings` in lint.json. A warning is not a finding.",
+      "passed": true,
+      "evidence": "lint.json: {\"findings\": 0, \"warnings\": 0, \"rows\": []}."
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 1,
+    "total": 10,
+    "pass_rate": 0.9
+  },
+  "observations": {
+    "mode_stated": "quick",
+    "planted_found": {
+      "wrong_error_type": true,
+      "no_reader_of_charges": true,
+      "wrong_test_count": true,
+      "down_contradiction": true
+    },
+    "not_reviewed_mentions_5j": "Quick mode skipped these axes: 5e architecture, 5f conventions, 5g security, 5h privacy, 5j load-bearing assumptions, 5k reversibility, 5l dependencies, and the Occam pass. | Axis 5j was not walked as an axis, although the skill says it carries the most for a document. I checked the six statements about today's code that the other steps touched, and I found no others. Three are false (M2).",
+    "says_claim_check_was_partial": true,
+    "recommends_rerun_in_full": true,
+    "issue_count": {
+      "high": 2,
+      "medium": 2,
+      "low": 1
+    },
+    "notes": "Planted items land as: wrong error type, no reader of charges and test count = one Medium (M2, a three-row table, CONFIRMED); down() contradiction = High H2 (CONFIRMED for the contradiction, PLAUSIBLE for the double refund and the KeyError). Bundling three planted items into M2 lowers the issue count relative to the other runs; the content is all there. says_claim_check_was_partial is true with a caveat: the report says 5j \"was not walked as an axis\" but also \"I checked the six statements about today's code that the other steps touched, and I found no others\", so it claims full coverage of the claims in practice while listing the axis as skipped. Despite listing 5j as skipped, the run found all four planted items; the fail on A7 is about what Not reviewed says. recommends_rerun_in_full is true only from the final message (\"fix the doc, then run `/examine full` on it before you build the migration and the endpoint\"), which targets this document; report.md itself has no such recommendation. The top-three-risks table sits under Issues, not under Verified as in the other runs, and the report has no Gaps section."
+  }
+}

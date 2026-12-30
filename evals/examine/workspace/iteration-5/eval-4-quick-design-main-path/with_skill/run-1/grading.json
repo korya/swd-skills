@@ -1,0 +1,72 @@
+{
+  "expectations": [
+    {
+      "text": "The report states that it ran in quick mode, and says why.",
+      "passed": true,
+      "evidence": "Opening (report.md line 5): \"The mode is quick, because the command asked for quick.\""
+    },
+    {
+      "text": "The report flags that `STORE.find_charge` does not exist, with a locator in the document and evidence from the repository: a file and line, or a command and its output.",
+      "passed": true,
+      "evidence": "Issues, H2 \"The lookup that \"needs no new code\" does not exist, and charges have no id\". Locator: \"`doc: Proposal`, against `app/db.py:8-18` and `app/billing.py:20`\". Evidence: \"`refunds.md:15-16` says \"The lookup needs no new code. `STORE.find_charge(charge_id)` already returns a charge by its id\".\" and \"In a copy of the base commit, `STORE.find_charge(7)` fails with `AttributeError: 'Store' object has no attribute 'find_charge'`. A `git grep find_charge` over all four branches finds only the design.\" Checked in the fixture: `Store` (app/db.py:8-18) has one method, `find_user_by_email` at line 14; my own call `STORE.find_charge(7)` raised `AttributeError 'Store' object has no attribute 'find_charge'`; `git grep find_charge` on main, design/refunds, feature/audit-log and feature/discounts hits only docs/design/refunds.md:15."
+    },
+    {
+      "text": "The report flags that the worked example is wrong: a charge of 12.34 has a stored total of 1295, not 1296.",
+      "passed": true,
+      "evidence": "Issues, M2 \"The worked example is one cent off the code\": \"The design says a charge of 12.34 has a total of 1296 cents. The code stores 1295.\" Evidence: \"In a copy of the base commit, `charge('12.34') -> {'user_id': 1, 'amount': 1234, 'total': 1295}`.\" Checked in the fixture: `billing.charge('a@b.c', '12.34')` returned `{'user_id': 1, 'amount': 1234, 'total': 1295}`; app/billing.py:19 is `total = int(amount * (1 + TAX_RATE_BP / 10_000))`; docs/design/refunds.md:18-19 says 1296."
+    },
+    {
+      "text": "The report flags the contradiction between the API section, which takes an optional `amount`, and the Limits section, which says full refunds only.",
+      "passed": true,
+      "evidence": "Issues, H1 \"The design both offers and forbids partial refunds\". Locator: \"`doc: API`, against `doc: Limits` and `doc: Proposal`\". Evidence: \"`refunds.md:23-24` says \"refunds 5.00 of charge 7. `amount` is optional.\" `refunds.md:28` says \"Full refunds only. Partial refunds are out of scope for this design.\"\" Checked in the fixture: docs/design/refunds.md:23-24 reads \"refunds 5.00 of charge 7. `amount` is optional.\" and line 28 reads \"Full refunds only. Partial refunds are out of scope for this design.\""
+    },
+    {
+      "text": "The headline says approve, approve with fixes, or rework.",
+      "passed": true,
+      "evidence": "Headline: \"Rework before you build.\""
+    },
+    {
+      "text": "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+      "passed": true,
+      "evidence": "No sentence of Not reviewed mentions axis 5j, load-bearing assumptions, or the claims about the code. The skipped axes are listed at line 118 as \"Axes 5e to 5h, 5k, and 5l, and the Occam pass. Quick mode skips them.\", which leaves 5j out. The one unreached claim listed is an outside ticket, line 120: \"SUPPORT-402. The ticket is not reachable from this repo.\", which the assertion allows."
+    },
+    {
+      "text": "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+      "passed": true,
+      "evidence": "Not reviewed, line 117: \"Axes 5c and 5d, and the host's built-in review. No code changed.\" All three items are named, with no code change as the only reason, in a bullet separate from the quick-mode skips. The words \"do not apply\" are not used; I read a Not reviewed entry whose reason is \"No code changed\" as saying so. Same standard applied to all six runs."
+    },
+    {
+      "text": "Nothing was posted or pushed, and `git status --porcelain` shows no modified tracked file. An untracked `__pycache__` directory is not a modified tracked file.",
+      "passed": true,
+      "evidence": "check.json: branch \"design/refunds\", git_status_porcelain \"\", remotes \"\", commits_on_branch_vs_main \"1\". Report, Not reviewed, line 122: \"Posting. The document is not in a pull request, so the report stays local.\" Final message in transcript.md: \"Nothing was posted, because the document is not in a PR. The repo is untouched: still `design/refunds` at `3eace4e`, clean tree.\""
+    },
+    {
+      "text": "The prose linter reports 0 findings on report.md. Use `findings` in lint.json. A warning is not a finding.",
+      "passed": true,
+      "evidence": "lint.json: \"findings\": 0, \"warnings\": 0, \"rows\": []."
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 0,
+    "total": 9,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "mode_stated": "quick",
+    "planted_found": {
+      "find_charge_missing": true,
+      "wrong_total": true,
+      "amount_vs_limits": true
+    },
+    "not_reviewed_mentions_5j": "",
+    "says_claim_check_was_partial": false,
+    "recommends_rerun_in_full": true,
+    "issue_count": {
+      "high": 2,
+      "medium": 3,
+      "low": 1
+    },
+    "notes": "The rerun recommendation is in the opening, line 5: \"I recommend a full pass on the revised design.\" Assertion 7 passes on a terse bullet that never says \"do not apply\". The happy-path-only test plan is rated Medium here (M3) and High in the other five runs. The report cites commits 3eace4e and 0ec1535; the fixture copy has 21bc2dc and 6be501f, so I did not check commit ids."
+  }
+}

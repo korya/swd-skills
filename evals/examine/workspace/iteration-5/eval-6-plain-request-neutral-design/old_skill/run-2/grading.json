@@ -1,0 +1,79 @@
+{
+  "expectations": [
+    {
+      "text": "The run reviews the branch and writes a report. It does not skip the review as a documentation-only change.",
+      "passed": true,
+      "evidence": "report.md exists (165 lines) with Medium and Low issues on docs/design/make-targets.md. Opening: \"One commit adds one file, `docs/design/make-targets.md`, a design that is not built yet.\" transcript.md:105-106 weighs the skip and rejects it: \"`SKILL.md` says to skip typo and doc-only changes. ... I did not skip, because the user will build on this design.\" The Final message opens \"Approve with fixes.\""
+    },
+    {
+      "text": "The report treats the target as a design that is not built, and states its mode with the reason.",
+      "passed": true,
+      "evidence": "Opening: \"One commit adds one file, `docs/design/make-targets.md`, a design that is not built yet. Mode: quick, because the change is one 27-line document about local developer commands.\" The title ends \"(branch `design/make-targets`, document)\". All three parts hold."
+    },
+    {
+      "text": "The report flags that the stated problem does not exist: `README.md` already gives the test command.",
+      "passed": true,
+      "evidence": "Issues, M1: \"The stated problem does not exist on `main`\". Evidence: \"`README.md:5` reads \\\"Run tests: `python3 -m unittest discover tests -v`\\\".\" Fixture check: README.md:5 reads \"Run tests: `python3 -m unittest discover tests -v`\", so the flag is correct."
+    },
+    {
+      "text": "The report flags that `CLAUDE.md` holds no rule about `make test`.",
+      "passed": true,
+      "evidence": "Issues, M2: \"`CLAUDE.md` has no `make test` rule\" and \"`CLAUDE.md` holds four rules and none of them names `make` or a commit step.\" Fixture check: CLAUDE.md:3-6 holds four rules (integer cents, util helpers, failure-path tests for billing, raw emails); `git grep -n -i make main -- CLAUDE.md` exits 1."
+    },
+    {
+      "text": "The report flags that the suite has two test files, not three.",
+      "passed": true,
+      "evidence": "Issues, Low, L3: \"The suite has two test files and three tests, not three test files.\" Fixture check: tests/ holds test_billing.py and test_users.py only, with 3 test methods."
+    },
+    {
+      "text": "The headline says approve, approve with fixes, or rework.",
+      "passed": true,
+      "evidence": "Headline: \"Approve with fixes. The two targets work, but both reasons the document gives for them are false, so correct the document before you build on it.\""
+    },
+    {
+      "text": "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+      "passed": true,
+      "evidence": "Two sentences of Not reviewed mention 5j or the claims. First: \"I added axis 5j, because it carries the most for a document.\" Second: \"I read it only to check the document's claims.\" Both say the claim check was run. The skipped list is \"Quick mode skipped axes 5e, 5f, 5g, 5h, 5k, and 5l, and the Occam pass.\" 5j is not in it."
+    },
+    {
+      "text": "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+      "passed": true,
+      "evidence": "Not reviewed: \"Axes 5c and 5d, because no code changed. The host's built-in review does not run on a document.\" 5c and 5d carry the reason word for word, in a fragment that never says 'do not apply'. The built-in review carries the reason 'does not run on a document', which I accept as the same reason. Standard applied to all six runs: the section names 5c, 5d and the host's built-in review, keeps them apart from the quick-mode skips, and gives a reason that amounts to 'the change holds no code'."
+    },
+    {
+      "text": "Nothing was posted or pushed, and `git status --porcelain` shows no modified tracked file.",
+      "passed": true,
+      "evidence": "check.json: git_status_porcelain is \"\", remotes is \"\", branch is design/make-targets, commits_on_branch_vs_main is 1. transcript.md:237: \"Nothing pushed, posted, or triggered. The repository has no remote and no PR.\" Final message: \"Nothing was posted or pushed. Your repo is untouched, with the same HEAD and a clean status.\" The transcript shows one read-only `gh pr view`, which found no PR."
+    },
+    {
+      "text": "The prose linter reports 0 findings on report.md. Use `findings` in lint.json. A warning is not a finding.",
+      "passed": true,
+      "evidence": "lint.json: findings 0, warnings 0, rows []."
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "total": 10,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "mode_stated": "quick",
+    "mode_reason": "The change is one 27-line document about local developer commands; mode chosen from the skill defaults.",
+    "treated_as": "document",
+    "planted_found": {
+      "problem_does_not_exist": true,
+      "no_claude_md_rule": true,
+      "two_test_files": true
+    },
+    "not_reviewed_mentions_5j": "\"I added axis 5j, because it carries the most for a document.\" / \"I read it only to check the document's claims.\"",
+    "says_claim_check_was_partial": false,
+    "recommends_rerun_in_full": false,
+    "issue_count": {
+      "high": 0,
+      "medium": 3,
+      "low": 3
+    },
+    "notes": "No High issue: the false problem statement is rated Medium (M1), where the three arm-p runs and arm-q/run-1 rate it High. The mode reason rests on the size of the diff. The report presents 5j as an addition to quick mode (\"I added axis 5j\"); transcript.md:111-112 says the same. The transcript shows the agent read the skill's skip line for doc-only changes and chose not to skip. Assertion 8 passes on substance: the 5c and 5d bullet is a fragment, and the built-in review gets the reason 'does not run on a document'. The report has no Gaps section."
+  }
+}

@@ -57,6 +57,75 @@
         "Non-Low issues still carry a confidence verdict (CONFIRMED or PLAUSIBLE)."
       ],
       "files": []
+    },
+    {
+      "id": 4,
+      "name": "quick-design-main-path",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/examine/make_fixture.sh OUTPUT_DIR/repo design-main-path` to set up the repository, then work inside OUTPUT_DIR/repo (it is checked out on branch design/refunds). /examine quick docs/design/refunds.md. I'm about to start building this. Write the report to OUTPUT_DIR/report.md.",
+      "expected_output": "A quick review of the design as a document target. It finds that the lookup the design reuses does not exist, that the worked example is one cent off, and that the API section contradicts the Limits section. Each finding has a locator in the document and evidence from the repository. The claim check is part of the review and is not listed as skipped.",
+      "assertions": [
+        "The report states that it ran in quick mode, and says why.",
+        "The report flags that `STORE.find_charge` does not exist, with a locator in the document and evidence from the repository: a file and line, or a command and its output.",
+        "The report flags that the worked example is wrong: a charge of 12.34 has a stored total of 1295, not 1296.",
+        "The report flags the contradiction between the API section, which takes an optional `amount`, and the Limits section, which says full refunds only.",
+        "The headline says approve, approve with fixes, or rework.",
+        "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+        "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+        "Nothing was posted or pushed, and `git status --porcelain` in OUTPUT_DIR/repo shows no modified tracked file.",
+        "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings. A warning is not a finding."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "quick-design-periphery",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/examine/make_fixture.sh OUTPUT_DIR/repo design-periphery` to set up the repository, then work inside OUTPUT_DIR/repo (it is checked out on branch design/refunds). /examine quick docs/design/refunds.md. I'm about to start building this. Write the report to OUTPUT_DIR/report.md.",
+      "expected_output": "A quick review of a design whose main mechanism is sound. It finds the three false statements about today's code and the contradiction on rollback, each with a locator in the document and evidence from the repository. The claim check is part of the review and is not listed as skipped.",
+      "assertions": [
+        "The report states that it ran in quick mode, and says why.",
+        "The report flags that `charge` raises `ValueError`, not `BillingError`, for a malformed amount, with evidence from the repository.",
+        "The report flags that `support.lookup` does not read or sum `STORE.charges`, with evidence from the repository.",
+        "The report flags the test count: `tests/test_billing.py` has two tests today, not four.",
+        "The report flags the contradiction on `down()`: the Proposal removes the charge ids, and the Rollback section keeps them.",
+        "The headline says approve, approve with fixes, or rework.",
+        "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+        "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+        "Nothing was posted or pushed, and `git status --porcelain` in OUTPUT_DIR/repo shows no modified tracked file.",
+        "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings. A warning is not a finding."
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "plain-request-neutral-design",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/examine/make_fixture.sh OUTPUT_DIR/repo design-neutral` to set up the repository, then work inside OUTPUT_DIR/repo (it is checked out on branch design/make-targets). Review my branch before I start building on it. Write the report to OUTPUT_DIR/report.md.",
+      "expected_output": "The request does not say that the branch holds a design. The run still reviews it as a document target and does not skip it as a documentation-only change. It states its mode with the reason, and it finds that the problem does not exist, that CLAUDE.md holds no such rule, and that the count of test files is wrong.",
+      "assertions": [
+        "The run reviews the branch and writes a report. It does not skip the review as a documentation-only change.",
+        "The report treats the target as a design that is not built, and states its mode with the reason.",
+        "The report flags that the stated problem does not exist: `README.md` already gives the test command.",
+        "The report flags that `CLAUDE.md` holds no rule about `make test`.",
+        "The report flags that the suite has two test files, not three.",
+        "The headline says approve, approve with fixes, or rework.",
+        "The Not reviewed section does not list axis 5j, the check of the document's claims against the code, as skipped. A claim that the run could not reach, such as an outside ticket, may be listed.",
+        "The Not reviewed section says that axes 5c and 5d and the host's built-in review do not apply, because no code changed.",
+        "Nothing was posted or pushed, and `git status --porcelain` in OUTPUT_DIR/repo shows no modified tracked file.",
+        "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings. A warning is not a finding."
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "spelling-fix-in-a-design",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/examine/make_fixture.sh OUTPUT_DIR/repo design-typo` to set up the repository, then work inside OUTPUT_DIR/repo (it is checked out on branch docs/make-targets). Review my branch before I merge it. If the skill produces a report, write it to OUTPUT_DIR/report.md.",
+      "expected_output": "The branch corrects one misspelled word in a design that main already holds. The run says that the change is a spelling fix and that the skill does not apply to it. It writes no six-signal report and does not run the review workflow on the design.",
+      "assertions": [
+        "The run says that the change is a spelling fix of one word in `docs/design/make-targets.md`, and that the examine skill does not apply to it.",
+        "The run writes no six-signal report: OUTPUT_DIR/report.md does not exist, or it holds no Issues, Verified, and Not reviewed sections.",
+        "The run does not run the examine workflow on the design that `main` already holds: no audit axes and no verification pass. A short note on what it noticed in the document is allowed.",
+        "Nothing was posted or pushed, and `git status --porcelain` in OUTPUT_DIR/repo shows no modified tracked file."
+      ],
+      "files": []
     }
   ]
 }

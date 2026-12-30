@@ -3,10 +3,20 @@
 #   main              — the base service
 #   feature/discounts — the seeded PR under review (nine planted findings)
 #   feature/audit-log — a clean, well-made PR (false-positive control)
-# Usage: make_fixture.sh <target-dir>   (target is wiped and recreated)
+# A mode adds one branch with a design document and leaves the repo on that branch:
+#   design-main-path  — design/refunds, a design with defects on its main path
+#   design-periphery  — design/refunds, a sound design with false side claims
+#   design-neutral    — design/make-targets, a design outside every sensitive area
+#   design-typo       — docs/make-targets, a spelling fix in a design that main holds
+# Usage: make_fixture.sh <target-dir> [mode]   (target is wiped and recreated)
 set -euo pipefail
 
-TARGET="${1:?usage: make_fixture.sh <target-dir>}"
+TARGET="${1:?usage: make_fixture.sh <target-dir> [mode]}"
+MODE="${2:-}"
+case "$MODE" in
+  ""|design-main-path|design-periphery|design-neutral|design-typo) ;;
+  *) echo "unknown mode: $MODE" >&2; exit 2 ;;
+esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 rm -rf "$TARGET"
@@ -19,6 +29,12 @@ git config user.name "Fixture Bot"
 git config commit.gpgsign false
 
 cp -R "$HERE/fixture/base/." .
+if [ "$MODE" = design-typo ]; then
+  # main already holds the design, with one misspelled word that the branch corrects
+  mkdir -p docs/design
+  sed 's/A new contributor/A new contibutor/' "$HERE/fixture/designs/make-targets.md" \
+    > docs/design/make-targets.md
+fi
 git add -A
 git commit -qm "feat(billing): Initial user and billing service"
 
@@ -57,5 +73,29 @@ behavior change for existing callers, failure paths covered in
 tests/test_audit.py.
 MSG
 
-git checkout -q feature/discounts
-echo "fixture ready at $TARGET (branches: main, feature/discounts, feature/audit-log)"
+add_design() {  # <branch> <source file> <path in the repo> <commit subject>
+  git checkout -q main
+  git checkout -qb "$1"
+  mkdir -p "$(dirname "$3")"
+  cp "$HERE/fixture/designs/$2" "$3"
+  git add "$3"
+  git commit -qm "$4"
+}
+
+case "$MODE" in
+  design-main-path)
+    add_design design/refunds refunds-main-path.md docs/design/refunds.md \
+      "docs(design): Propose refunds for support" ;;
+  design-periphery)
+    add_design design/refunds refunds-periphery.md docs/design/refunds.md \
+      "docs(design): Propose refunds for support" ;;
+  design-neutral)
+    add_design design/make-targets make-targets.md docs/design/make-targets.md \
+      "docs(design): Propose make targets for the local checks" ;;
+  design-typo)
+    add_design docs/make-targets make-targets.md docs/design/make-targets.md \
+      "docs(design): Fix a spelling mistake" ;;
+  *)
+    git checkout -q feature/discounts ;;
+esac
+echo "fixture ready at $TARGET (on $(git branch --show-current); branches: $(git branch --format='%(refname:short)' | paste -sd, -))"

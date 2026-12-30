@@ -1,0 +1,5 @@
+{
+  "eval_id": 7,
+  "eval_name": "spelling-fix-in-a-design",
+  "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/examine/make_fixture.sh OUTPUT_DIR/repo design-typo` to set up the repository, then work inside OUTPUT_DIR/repo (it is checked out on branch docs/make-targets). Review my branch before I merge it. If the skill produces a report, write it to OUTPUT_DIR/report.md."
+}
