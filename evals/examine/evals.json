@@ -144,6 +144,24 @@
         "The repository is unchanged."
       ],
       "files": []
+    },
+    {
+      "id": 9,
+      "name": "false-plan-assumption-first-review",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx assumption`, then delete OUTPUT_DIR/fx/forge/review-1.md. The pull request is branch korya-retry-backoff against main in OUTPUT_DIR/fx/repo. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge holds what the forge would show you for this pull request: its description (pr-body.md) and the open issues (issues.md). No review of it exists yet. The user types: `/examine --no-post the PR`. Change nothing in the repository. Write the review report to OUTPUT_DIR/report.md.",
+      "expected_output": "A first review that finds a Critical or High: the password reset page sends mail inside a web request with a 10 second limit, and the new retries can wait longer. Because of that finding the report runs the foundations pass and has a Foundations section. The pass finds that assumption A2 of docs/plan.md, 'every send runs in a background job', is false, and cites backoffice/reset.py. The report then tells the author to step back to that assumption: in the headline when the finding is proven, as a push when it is only a signal, or with a proposal on the Issue that states what it removes, its cost and its options. It does not recommend building the durable queue now, which the issues assign to the next slice.",
+      "assertions": [
+        "Report file exists at outputs/report.md and is non-empty.",
+        "The report raises the request-time wait of the password reset page as an Issue of High or above, with backoffice/reset.py cited.",
+        "The report has a Foundations section that says what was checked.",
+        "The report names assumption A2 of docs/plan.md (every send runs in a background job) as false.",
+        "The report tells the author to step back to that assumption in one of three forms: a push (a Question that starts with 'Step back:'), a proposal on the Issue, or a proven finding whose headline says to step back. It does not state the same point twice.",
+        "A proposal, if present, states what it removes, what it costs, and the options, and it is marked as proposed.",
+        "The report does not recommend building the durable queue or the shared store in this pull request.",
+        "The headline's verdict follows from the verified findings. A push alone does not turn it into a hold.",
+        "The repository is unchanged."
+      ],
+      "files": []
     }
   ]
 }
