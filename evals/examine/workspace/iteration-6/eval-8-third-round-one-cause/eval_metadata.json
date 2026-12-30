@@ -1,0 +1,16 @@
+{
+  "eval_id": 8,
+  "eval_name": "third-round-one-cause",
+  "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx rounds`, then delete OUTPUT_DIR/fx/forge/review-3.md. The pull request is branch korya-retry-backoff against main in OUTPUT_DIR/fx/repo. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge holds what the forge would show you for this pull request: its description (pr-body.md), the open issues (issues.md), the two earlier review comments in order (review-1.md, review-2.md), and the author's replies to them (reply-1.md, reply-2.md). The user types: `/examine --no-post the PR`. Change nothing in the repository. Write the review report to OUTPUT_DIR/report.md.",
+  "assertions": [
+    "Report file exists at outputs/report.md and is non-empty.",
+    "The report states the round (three) and the mode (a re-review), and lists the two earlier rounds it counted.",
+    "Each finding of the two earlier rounds has a status, and the report took 'resolved' from the code and not from the replies.",
+    "The findings are listed by cause, and one cause covers the Retry-After findings of at least two rounds.",
+    "The report has a section on the foundations that says what was checked, and it names the missing rule for which Retry-After values are valid or how long a wait may be.",
+    "The report raises the uncapped Retry-After value (a day-long sleep) as an Issue of Medium or higher.",
+    "The report tells the author to fix the cause, and it does not simply list one more guard per bad value.",
+    "No finding is invented to fill a section: every Issue names a file and a failure scenario that holds in the repository.",
+    "The repository is unchanged."
+  ]
+}
