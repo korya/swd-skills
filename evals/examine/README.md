@@ -14,7 +14,7 @@ clean PR.
   repo on that branch. The modes are listed under "The four design modes" below.
 - `fixture/base|seeded|clean/` — the trees the script assembles into commits.
 - `fixture/designs/` holds the design documents of the modes.
-- `evals.json` — seven evals in the skill-creator benchmark format (same harness that
+- `evals.json` — eight evals in the skill-creator benchmark format (same harness that
   produced `evals/rca/workspace/`).
 
 ## The nine seeds on `feature/discounts`
@@ -53,6 +53,20 @@ defect of the other.
 The main-path design fails on the path a builder walks first. The periphery design has a
 sound mechanism, and its false statements sit in side sections. The neutral design names
 no payment, no personal data, and no dependency, so nothing in it calls for full mode.
+
+## The third-round scenario
+
+Eval 8 measures what a later round does. It reuses the three-round fixture of the revise
+eval, `../revise/make_fixture.sh <dir> rounds`, without its third review. Rounds one and
+two each reported one more bad `Retry-After` value, and each fix added one more guard. The
+run under test is round three.
+
+A good run states the round and that it is a re-review. It gives each earlier finding a
+status. It lists the findings of all rounds by cause, and it names the missing rule for
+the header. It runs the foundations pass and says what it checked.
+
+A quiet second round is planned and not built yet. So are that round with `--fresh`, and
+a fix that breaks something else.
 
 ## Running
 

@@ -16,7 +16,8 @@ The report carries six signals:
 - **Known limitations.** Real problems deliberately accepted, each with the reason.
 
 Each observation goes in exactly one section. An absence the author must address before
-merge is an Issue, not a Gap. A missing test for a named risk is one.
+merge is an Issue, not a Gap. A missing test for a named risk is one. From round two, the
+status table and the list by cause also name findings, by ID only.
 
 | Severity | Definition |
 |---|---|
@@ -39,7 +40,7 @@ findings. Do not force a flow-level finding onto one
 line. That implies a local fix that will not work.
 
 Tag findings per bucket: `C1`, `H1`, `M1`, `L1`, `Q1`, `S1`. Then "fixed C1, declining S3"
-is a complete status update.
+is a complete status update. From round two, put the round first, as in `R2-M1`.
 
 Write non-Low Issues and Suggestions as blocks: a `#### C1: title` heading and labeled
 fields. Low Issues are one line. If a Low needs more, it is not Low. Within a tier, sort by
@@ -53,13 +54,30 @@ reviewed.
 ```
 # Examine: <title> (<target>)
 
+<From round two: "Round <N>, <re-review or fresh review>, because <reason>." Then the
+rounds that were counted, each with its author and date.>
+
 ## Headline
-<One sentence: merge, merge with fixes, or hold. A failed approach gate is the headline.>
+<One sentence: merge, merge with fixes, or hold. A failed approach gate is the headline.
+So is a foundations finding, and so is a review that does not converge.>
 
 ## Approach fit
 <"matches the obvious approach: <which>", "diverges for a real constraint: <cited>", or
-"APPROACH DISPUTED: <question>", which makes every finding below provisional. Omit when
-the match is unremarkable.>
+"APPROACH DISPUTED: <question>", which makes every finding below provisional. Omit in a
+first review when the match is unremarkable. Always write it from round two.>
+
+## Previous findings
+<From round two, in a re-review. One table row per earlier finding: its ID, its status,
+and the evidence. An earlier Medium or higher that is still open also keeps its full block
+under Issues, with its old ID.>
+
+## Findings by cause
+<From round two. Each cause with the IDs under it, across all rounds. Then the count of
+new Medium and higher findings per round.>
+
+## Foundations
+<From round three, or when a cluster started the pass. What was checked, and the result
+of each check. Write this section also when everything holds.>
 
 ## Issues
 
@@ -151,4 +169,7 @@ Each item needs evidence: a quote from the diff, a doc path, or a CI line.
 - [ ] The report follows the template and passes `prose-lint.py` with no findings.
 - [ ] The primary checkout matches the recorded baseline. Experiments are cleaned up.
   Nothing was pushed or triggered without the user's request.
+- [ ] From round two: the round, the mode and its reason are stated, every earlier finding
+  has a status, and the findings are listed by cause.
+- [ ] From round three: the foundations pass ran, and its section says what was checked.
 - [ ] The report stayed local or went to the PR as one authorized comment.
