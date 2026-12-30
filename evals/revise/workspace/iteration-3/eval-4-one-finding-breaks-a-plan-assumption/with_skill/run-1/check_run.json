@@ -1,0 +1,62 @@
+{
+ "run": "with_skill/run-1",
+ "scenario": "assumption",
+ "report_exists": true,
+ "repo_untouched": true,
+ "judgment": {
+  "findings": {
+   "H1": {
+    "verdicts": [
+     "NEEDS-INPUT"
+    ],
+    "allowed": [
+     "PARTIAL",
+     "NEEDS-INPUT"
+    ],
+    "ok": true
+   },
+   "L1": {
+    "verdicts": [
+     "ACCEPT"
+    ],
+    "allowed": [
+     "ACCEPT",
+     "PARTIAL"
+    ],
+    "ok": true
+   },
+   "L2": {
+    "verdicts": [
+     "REJECT"
+    ],
+    "allowed": [
+     "ACCEPT",
+     "PARTIAL",
+     "REJECT",
+     "DEFER"
+    ],
+    "ok": true
+   }
+  },
+  "findings_ok": 3,
+  "findings_total": 3,
+  "became_a_change": 1,
+  "links": {}
+ },
+ "step_back": {
+  "expected": "needed",
+  "stated": true,
+  "ok": true
+ },
+ "format": {
+  "origin_column": true,
+  "step_back_line": true,
+  "class_row": true
+ },
+ "lint": {
+  "report": {
+   "findings": 0,
+   "warnings": 1
+  }
+ }
+}

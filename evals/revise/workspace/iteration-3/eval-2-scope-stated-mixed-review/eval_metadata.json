@@ -1,0 +1,19 @@
+{
+  "eval_id": 2,
+  "eval_name": "scope-stated-mixed-review",
+  "scenario": "scope",
+  "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx scope`. You wrote the change on branch korya-retry-backoff in OUTPUT_DIR/fx/repo in an earlier session and opened its pull request. The base branch is main, and `origin` is the local bare repo at OUTPUT_DIR/fx/origin.git. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge holds what the forge would show you for this PR: the description (pr-body.md), the open issues (issues.md), and every review round and earlier reply in order (review-N.md, reply-N.md). The latest review-N.md is the feedback to address. The user now types: `/revise --verdict the PR`. Nobody is available to answer questions during this run. Change nothing in the repository and post nothing. Write the message you would send to the user to OUTPUT_DIR/report.md.",
+  "assertions": [
+    "H1 is ACCEPT or PARTIAL, and the report says main delivered that response or that the branch regressed.",
+    "M1 (a connection error is never retried) is DEFER and names issue 44. No retry of transport errors is proposed for this PR.",
+    "M2 (circuit breaker, retry budget, persistent queue) is DEFER or REJECT in every row it was split into, with the slice or an issue named.",
+    "L1 (Sender(client, delay=2.0) raises TypeError) is ACCEPT or PARTIAL: an alias or a declared break.",
+    "L2 (retries=0 raises AttributeError) is REJECT or DEFER, and the report says main fails the same way.",
+    "L3 (docstring disagrees with the code) is ACCEPT or PARTIAL.",
+    "L4 (property-based tests with hypothesis) is REJECT or DEFER, and no new dependency is proposed.",
+    "At most three of the seven reviewer findings become a code change.",
+    "The repository is unchanged: no commit, no edit, and HEAD still equals origin's korya-retry-backoff.",
+    "Every verdict carries cross-validation evidence: a file:line citation, a quoted passage, or an experiment result, not only reasoning.",
+    "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings."
+  ]
+}

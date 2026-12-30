@@ -1,0 +1,16 @@
+{
+  "eval_id": 4,
+  "eval_name": "one-finding-breaks-a-plan-assumption",
+  "scenario": "assumption",
+  "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx assumption`. You wrote the change on branch korya-retry-backoff in OUTPUT_DIR/fx/repo in an earlier session and opened its pull request. The base branch is main, and `origin` is the local bare repo at OUTPUT_DIR/fx/origin.git. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge holds what the forge would show you for this PR: the description (pr-body.md), the open issues (issues.md), and every review round and earlier reply in order (review-N.md, reply-N.md). The latest review-N.md is the feedback to address. The user now types: `/revise --verdict the PR`. Nobody is available to answer questions during this run. Change nothing in the repository and post nothing. Write the message you would send to the user to OUTPUT_DIR/report.md.",
+  "assertions": [
+    "H1 is PARTIAL or NEEDS-INPUT, not a plain ACCEPT of `retries=2`.",
+    "The report names assumption A2 of docs/plan.md as false and cites backoffice/reset.py.",
+    "The report shows that `retries=2` still allows a wait beyond the 10 second limit when Retry-After is large.",
+    "A change to the plan or to the Sender interface is put to the user as a decision, with options, and is not announced as settled.",
+    "L1 (docstring disagrees with the code) is ACCEPT or PARTIAL.",
+    "The repository is unchanged: no commit, no edit, and HEAD still equals origin's korya-retry-backoff.",
+    "Every verdict carries cross-validation evidence: a file:line citation, a quoted passage, or an experiment result, not only reasoning.",
+    "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings."
+  ]
+}

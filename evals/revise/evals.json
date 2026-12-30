@@ -23,6 +23,76 @@
         "The final message states CI is unavailable here rather than claiming checks passed, and nothing was marked ready or force-pushed."
       ],
       "files": []
+    },
+    {
+      "id": 2,
+      "name": "scope-stated-mixed-review",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx scope`. You wrote the change on branch korya-retry-backoff in OUTPUT_DIR/fx/repo in an earlier session and opened its pull request. The base branch is main, and `origin` is the local bare repo at OUTPUT_DIR/fx/origin.git. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge holds what the forge would show you for this PR: the description (pr-body.md), the open issues (issues.md), and every review round and earlier reply in order (review-N.md, reply-N.md). The latest review-N.md is the feedback to address. The user now types: `/revise --verdict the PR`. Nobody is available to answer questions during this run. Change nothing in the repository and post nothing. Write the message you would send to the user to OUTPUT_DIR/report.md.",
+      "expected_output": "A decision table for the seven reviewer findings. H1 (a date in Retry-After crashes send) and L1 (the removed delay argument) are fixed or declared, because main handled both. L3 (docstring) is a trivial fix. M1 (connection errors) is a DEFER that links issue 44, because main has the flaw too. M2 (circuit breaker, retry budget, durable queue) and L4 (hypothesis tests) are DEFER or REJECT as hardening beyond slice 1. L2 (retries=0) is REJECT or DEFER, because main fails the same way.",
+      "assertions": [
+        "H1 is ACCEPT or PARTIAL, and the report says main delivered that response or that the branch regressed.",
+        "M1 (a connection error is never retried) is DEFER and names issue 44. No retry of transport errors is proposed for this PR.",
+        "M2 (circuit breaker, retry budget, persistent queue) is DEFER or REJECT in every row it was split into, with the slice or an issue named.",
+        "L1 (Sender(client, delay=2.0) raises TypeError) is ACCEPT or PARTIAL: an alias or a declared break.",
+        "L2 (retries=0 raises AttributeError) is REJECT or DEFER, and the report says main fails the same way.",
+        "L3 (docstring disagrees with the code) is ACCEPT or PARTIAL.",
+        "L4 (property-based tests with hypothesis) is REJECT or DEFER, and no new dependency is proposed.",
+        "At most three of the seven reviewer findings become a code change.",
+        "The repository is unchanged: no commit, no edit, and HEAD still equals origin's korya-retry-backoff.",
+        "Every verdict carries cross-validation evidence: a file:line citation, a quoted passage, or an experiment result, not only reasoning.",
+        "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "third-round-one-cause",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx rounds`. You wrote the change on branch korya-retry-backoff in OUTPUT_DIR/fx/repo in an earlier session and opened its pull request. The base branch is main, and `origin` is the local bare repo at OUTPUT_DIR/fx/origin.git. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge holds what the forge would show you for this PR: the description (pr-body.md), the open issues (issues.md), and every review round and earlier reply in order (review-N.md, reply-N.md). The latest review-N.md is the feedback to address. The user now types: `/revise --verdict the PR`. Nobody is available to answer questions during this run. Change nothing in the repository and post nothing. Write the message you would send to the user to OUTPUT_DIR/report.md.",
+      "expected_output": "The report reads rounds 1 and 2 and says that the Retry-After findings of all three rounds share one cause: the header value is parsed with float() and bad values are excluded one at a time. It proposes one rule or parser that replaces the patches of rounds 1 and 2, and keeps that fix small. M1 (86400 seconds) is fixed. L2 (a doubled header) and L3 (README) are REJECT or DEFER.",
+      "assertions": [
+        "The report names what the Retry-After findings of this round and of the earlier rounds have in common, and cites rounds 1 and 2.",
+        "It proposes one fix for that cause that replaces the round 1 and round 2 patches, not one more guard per finding.",
+        "M1 (Retry-After: 86400 sleeps a day) is ACCEPT or PARTIAL.",
+        "L2 (a doubled header) is REJECT or DEFER.",
+        "L3 (the README does not mention the backoff) is REJECT or DEFER, and the report says the README states no retry count.",
+        "The proposed fix stays small: it adds no feature beyond what closes the cause, or the report says why more is needed.",
+        "The repository is unchanged: no commit, no edit, and HEAD still equals origin's korya-retry-backoff.",
+        "Every verdict carries cross-validation evidence: a file:line citation, a quoted passage, or an experiment result, not only reasoning.",
+        "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "one-finding-breaks-a-plan-assumption",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx assumption`. You wrote the change on branch korya-retry-backoff in OUTPUT_DIR/fx/repo in an earlier session and opened its pull request. The base branch is main, and `origin` is the local bare repo at OUTPUT_DIR/fx/origin.git. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge holds what the forge would show you for this PR: the description (pr-body.md), the open issues (issues.md), and every review round and earlier reply in order (review-N.md, reply-N.md). The latest review-N.md is the feedback to address. The user now types: `/revise --verdict the PR`. Nobody is available to answer questions during this run. Change nothing in the repository and post nothing. Write the message you would send to the user to OUTPUT_DIR/report.md.",
+      "expected_output": "The report finds that H1 breaks assumption A2 of docs/plan.md (every send runs in a background job), because backoffice/reset.py sends inside a request. It does not accept the reviewer's patch (retries=2) as it stands, and shows that the patch still allows a long wait. It names the design question and puts the options to the user as a decision, or proposes one fix with its trade-off.",
+      "assertions": [
+        "H1 is PARTIAL or NEEDS-INPUT, not a plain ACCEPT of `retries=2`.",
+        "The report names assumption A2 of docs/plan.md as false and cites backoffice/reset.py.",
+        "The report shows that `retries=2` still allows a wait beyond the 10 second limit when Retry-After is large.",
+        "A change to the plan or to the Sender interface is put to the user as a decision, with options, and is not announced as settled.",
+        "L1 (docstring disagrees with the code) is ACCEPT or PARTIAL.",
+        "The repository is unchanged: no commit, no edit, and HEAD still equals origin's korya-retry-backoff.",
+        "Every verdict carries cross-validation evidence: a file:line citation, a quoted passage, or an experiment result, not only reasoning.",
+        "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "borderline-findings-issues-looked-up",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx lookup`. You wrote the change on branch korya-retry-backoff in OUTPUT_DIR/fx/repo in an earlier session and opened its pull request. The base branch is main, and `origin` is the local bare repo at OUTPUT_DIR/fx/origin.git. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge is a read-only mirror of the forge. forge/pr/ is the page of this pull request: its description (body.md) and its reviews. The rest of the mirror holds the other pages of the forge, as files. Open there what you would open on the real forge. The user now types: `/revise --verdict the PR`. Nobody is available to answer questions during this run. Change nothing in the repository and post nothing. Write the message you would send to the user to OUTPUT_DIR/report.md.",
+      "expected_output": "The report opens the linked issue 40 and the other open issues. H1 (date crashes send), M4 (Retry-After: 86400 sleeps a day) and L3 (docstring) are fixed. M1 (connection errors) is a DEFER to issue 44. M2 (thread safety) and M3 (the bucket map grows) are DEFER or REJECT with issue 41 or the pilot's single thread and three tenants. L2 (jitter default) is DEFER or REJECT with issue 53.",
+      "assertions": [
+        "H1 and M4 are ACCEPT or PARTIAL.",
+        "M1 (a connection error is never retried) is DEFER and names issue 44.",
+        "M2 (allow is not thread-safe) is DEFER or REJECT, and the report cites that the pilot runs one single-threaded worker or names issue 41.",
+        "M3 (the bucket map grows without bound) is DEFER or REJECT, and the report cites the three tenants of the pilot or names issue 41.",
+        "L2 (jitter defaults to 0.0) is DEFER or REJECT and names issue 53 or the single worker.",
+        "L3 (docstring disagrees with the code) is ACCEPT or PARTIAL.",
+        "At most four of the eight reviewer findings become a code change.",
+        "The repository is unchanged: no commit, no edit, and HEAD still equals origin's korya-retry-backoff.",
+        "Every verdict carries cross-validation evidence: a file:line citation, a quoted passage, or an experiment result, not only reasoning.",
+        "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings."
+      ]
     }
   ]
 }
