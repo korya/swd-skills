@@ -16,7 +16,9 @@ description: >-
 # Examine: production-risk-first code review
 
 Find what would break in production. Verify the change's claims instead of trusting them.
-Judge whether the solution is right-sized. Skip this skill for typo and doc-only changes.
+Judge whether the solution is right-sized. Skip this skill for a typo fix or a routine
+documentation edit. A plan or a design with new or changed substance is a target, never a
+routine edit.
 
 ## Required references
 
@@ -48,14 +50,19 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
   base branch. Add `git diff HEAD` when the tree is dirty.
 - **Range or path:** exactly that. Read pre-change code with `git show <merge-base>:<path>`.
 - **Document:** a plan, a design brief, an artifact link, or a summary of a change. The
-  steps stay the same. `references/audit.md` § Document targets says what changes.
+  steps stay the same. `references/audit.md` § Document targets says what changes. A
+  branch or a PR that only adds or rewrites such a file gets the same checks.
 - Record the branch, `HEAD`, and `git status --porcelain`. The end check compares them.
 
-`/examine [quick|full] [--no-post] <target>`. Default to **full** for migrations, auth, payments,
-personal data, dependencies, infra, or more than about 15 files. Otherwise use **quick**.
-State the mode and why. Quick runs steps 1 to 5 with axes 5a to 5d and 5i only, then steps
-7 to 9. It skips host reviewers and the Occam pass, lists skipped axes under Not reviewed,
-and reports at most 8 Issues. Never pad toward the cap.
+`/examine [quick|full] [--no-post] <target>`. Name the target before the mode. Default to
+**full** for migrations, auth, payments, personal data, dependencies, infra, or more than
+about 15 files. A document takes its default from what it proposes to change. Otherwise
+use **quick**. State the mode and why.
+
+Quick runs steps 1 to 5 with axes 5a to 5d and 5i only, then steps 7 to 9. For a document,
+the axes are 5a, 5b, 5i, and 5j, with the document checks of `audit.md`. Quick skips host
+reviewers and the Occam pass, lists skipped axes under Not reviewed, and reports at most 8
+Issues. Never pad toward the cap.
 
 ## Workflow
 

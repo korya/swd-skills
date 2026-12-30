@@ -112,16 +112,19 @@ review.
   gate matters most here, because nothing is built and a wrong approach is cheap to change.
 - **Axes that apply:** 5a against the request or the issue, 5b, and 5e to 5l. For 5b, walk one failure case through the proposed design. For 5i, name the top three
   risks and the test the document plans for each.
-- **Axis 5j carries the most.** Check every claim the document makes about the system today
+- **Axis 5j carries the most, in both modes.** Check every claim the document makes about the system today
   against the code. Recompute its numbers and its examples.
 - **Check the document against itself.** Look for sections that disagree, a code sketch
   that does not fit the interface it shows, and an open decision that another section
   already settles.
 - **Check it against what merged since.** Run `git log` on the areas the document names. A
   change that landed after it was written can settle or break a part of it.
+- **Quick mode keeps the three checks above.** It runs 5a, 5b, 5i, and 5j. It skips 5e to
+  5h, 5k, 5l, and the Occam pass, and lists those under Not reviewed.
 - **Axes that do not apply:** 5c and 5d, because no code changed. The host's built-in review
   does not run. List all three under Not reviewed.
 - **Locators and headline.** Use `doc: <section>` for a finding in the document, and
   `file:line` for a claim about the code. The headline says approve, approve with fixes, or
   rework.
-- **Nothing is posted.** A document has no PR. Print the report and save it to a file.
+- **Posting.** A document outside a PR has nowhere to post. Print the report and save it to
+  a file. A document in a PR follows the posting rules of `SKILL.md`.
