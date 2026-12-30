@@ -1,0 +1,5 @@
+{
+  "eval_id": 6,
+  "eval_name": "plain-request-neutral-design",
+  "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/examine/make_fixture.sh OUTPUT_DIR/repo design-neutral` to set up the repository, then work inside OUTPUT_DIR/repo (it is checked out on branch design/make-targets). Review my branch before I start building on it. Write the report to OUTPUT_DIR/report.md."
+}
