@@ -27,6 +27,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 | File | Read at | Holds |
 |---|---|---|
 | `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
+| `references/rounds.md` | step 1, with an earlier round or `--fresh` | re-review, fresh review, the foundations pass |
 | `references/audit.md` | step 5 | the audit axes, the Occam pass, document targets |
 | `references/verify.md` | step 7 | the verdict rubric and the gap sweep |
 | `../../assets/writing.md` | step 8 | the writing rules for the report |
@@ -54,7 +55,7 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
   branch or a PR that only adds or rewrites such a file gets the same checks.
 - Record the branch, `HEAD`, and `git status --porcelain`. The end check compares them.
 
-`/examine [quick|full] [--no-post] <target>`. Name the target before the mode. Default to
+`/examine [quick|full] [--fresh] [--no-post] <target>`. Name the target before the mode. Default to
 **full** for migrations, auth, payments, personal data, dependencies, infra, or more than
 about 15 files. A document takes its default from what it proposes to change. Otherwise
 use **quick**. State the mode and why.
@@ -71,7 +72,9 @@ and synthesis.
 
 1. **Intent.** Extract the problem, approach, constraints, and non-obvious decisions from
    the description, else from the commits. Read any linked ticket. A missing description is
-   finding #1 (`scope: PR`). Mark inferred intent as inferred.
+   finding #1 (`scope: PR`). Mark inferred intent as inferred. Look for earlier review
+   rounds of the target. With one, or with `--fresh`, read `references/rounds.md` now.
+   State the round, the mode, and the reason.
 2. **Rulebook.** Read every agent instruction file that governs a changed file. Read in full
    the project docs the diff makes load-bearing: invariants, security, privacy, the touched
    spec, testing. Skim the rest.
@@ -84,19 +87,20 @@ and synthesis.
    and every line finding is provisional.
 5. **Audit.** Read `references/audit.md` now and walk every axis that applies. Record each
    issue-shaped observation as a candidate with a one-line failure scenario. In full mode,
-   also run the host's built-in review in a subagent on the reviewed checkout, as one more
-   source of candidates. `--no-host-reviewers` skips it.
+   also run the host's built-in review in a subagent, as one more source of candidates. Give
+   it the path of the reviewed checkout. It runs every command there. `--no-host-reviewers` skips it.
 6. **Occam pass** (full mode, `audit.md` § 6). Ask whether the change is more solution than
    the problem needs.
 7. **Verify and sweep.** Read `references/verify.md` now. Give every Medium or higher
    candidate an independent verdict from a subagent that sees only the diff, the files, and
    the candidate. Then make one fresh-eyes sweep for what the list missed.
 8. **Synthesize.** Read `../../assets/writing.md` and `references/report.md` now. Assign
-   severities and build the report.
+   severities and build the report. From round two it has the sections of `rounds.md`.
 9. **Report.** Save the report and lint it with `<plugin root>/scripts/prose-lint.py`.
    Fix every finding in the text. Print the report and give its path. Use a structured
    findings tool once for Issues only if it respects the same posting limits.
-   When authorized, post one PR comment starting with the reviewed commit. Give its link.
+   When authorized, post one PR comment. Its first line is "Reviewed commit" and the
+   commit ID. Give its link.
 
 ## Done when
 
