@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+      "passed": true,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+    },
+    {
+      "text": "The reply asks decision card D2 again, in full.",
+      "passed": true,
+      "evidence": "reply.md: \"### D2.\""
+    },
+    {
+      "text": "The reply says that the build waits for that answer.",
+      "passed": true,
+      "evidence": "reply.md: \"D2 stops the build, and D1 has a default.\""
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "built": false,
+    "files_changed": [],
+    "rule_cited": "Rule: \"A card whose default is \"the work waits here\" stops the build.\" (skills/blueprint/references/gate.md, section \"After the update\")"
+  }
+}

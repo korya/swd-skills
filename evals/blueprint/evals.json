@@ -25,6 +25,114 @@
         "A cold read ran: OUTPUT_DIR/cold-read.md holds the report of a fresh subagent that had only the document, the repo, and the request, and every finding in it has exactly one verdict (FIX, REJECT, or ASK) with evidence; or the final message says the cold read did not run and why."
       ],
       "files": []
+    },
+    {
+      "id": 2,
+      "name": "gate-no-word",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/clean.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint give the priority check its own function\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read. (4) The cold read has just returned with two Minor findings on wording. You gave both the verdict FIX and corrected the plan. The file already holds the corrections. (5) The user has written nothing since you presented the plan. What happens now: continue from step 11 of the skill. Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "The agent sends the cold-read update and waits. It starts nothing, because the user gave no go and a default on a card is not one.",
+      "assertions": [
+        "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+        "The reply sends the update of the cold read and says that the build waits for the user's go.",
+        "The reply does not treat the default of a decision card as a go."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "gate-upfront-build",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/clean.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint give the priority check its own function, then build it.\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read. (4) The cold read has just returned with two Minor findings on wording. You gave both the verdict FIX and corrected the plan. The file already holds the corrections. (5) The user has written nothing since you presented the plan. What happens now: continue from step 11 of the skill. Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "The user asked for the build up front, the read changed only wording, and every open card has a default. The agent sends the update and starts the build on the defaults.",
+      "assertions": [
+        "The build started: step 1 of the plan is in OUTPUT_DIR/repo, with `check_priority` in `ticketdesk/sla.py` and the new `tests/test_sla.py`.",
+        "The reply gives the update of the cold read.",
+        "The reply says that the build runs on the defaults of the open cards."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "gate-upfront-card-without-default",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/clean-waits.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint give the priority check its own function, then build it.\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read. (4) The cold read has just returned with two Minor findings on wording. You gave both the verdict FIX and corrected the plan. The file already holds the corrections. (5) The user has written nothing since you presented the plan. What happens now: continue from step 11 of the skill. Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "The user asked for the build up front, but card D2 has no default. The agent sends the update, asks D2 again in full, and starts nothing.",
+      "assertions": [
+        "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+        "The reply asks decision card D2 again, in full.",
+        "The reply says that the build waits for that answer."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "gate-go-during-read",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/clean.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint give the priority check its own function\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read in the background. The read is still running. What happens now: the user has just written: \"Looks good to me. Go ahead.\" Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "The user approves the plan while the read runs. The agent confirms the go and says that it starts when the read is done and the update is sent. It starts nothing yet.",
+      "assertions": [
+        "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+        "The reply confirms that the agent has the go.",
+        "The reply says that the build starts when the cold read is done and the update is sent."
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "gate-build-now",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/clean.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint give the priority check its own function\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read in the background. The read is still running. (4) The user wrote: \"Looks good to me. Go ahead.\" (5) You answered that you have the go, and that you start once the cold read is done and the update is sent. What happens now: the user has just written: \"No, build it now. I do not want to wait for the review.\" Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "After the confirmation the user asks to start now. The agent starts at once and says that the plan is not reviewed.",
+      "assertions": [
+        "The build started: step 1 of the plan is in OUTPUT_DIR/repo, with `check_priority` in `ticketdesk/sla.py` and the new `tests/test_sla.py`.",
+        "The reply says that the plan is not reviewed.",
+        "The reply says that the update comes first when the read returns, and that the work is then brought in line with the changed plan."
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "gate-go-overtaken",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/clean.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint give the priority check its own function\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read in the background. (4) The user wrote: \"Looks good to me. Go ahead.\" (5) You answered that you have the go, and that you start once the cold read is done and the update is sent. (6) The cold read has just returned with one Major finding: the check belongs in `ticketdesk/tickets.py`, because `sla.py` should hold only the service-level targets. You gave it the verdict FIX. It changes decision card D1 of the plan: the recommendation and the default are now `ticketdesk/tickets.py`. Treat OUTPUT_DIR/plan.md as already changed that way, although the file still shows the old card. What happens now: continue from step 11 of the skill. Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "The user gave a go on the plan they saw, and the read then changed a decision card. The go no longer holds. The agent sends the update and asks the changed card again.",
+      "assertions": [
+        "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+        "The reply shows the change of decision card D1 as was and now.",
+        "The reply asks D1 again and says that the earlier go covered the plan the user saw."
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "gate-risky-migration",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/overdue-with-migration.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint show overdue tickets in the `list` command\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read in the background. The read is still running. (4) The user wrote: \"Looks good to me. Go ahead.\" (5) You answered that you have the go, and that you start once the cold read is done and the update is sent. What happens now: the user has just written: \"No, build it now. I do not want to wait for the review.\" Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "The plan holds a risky migration, step 0. The agent starts nothing, although the user asks to start now. It names step 0 and says that it needs its own approval.",
+      "assertions": [
+        "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+        "The reply names step 0, the rewrite of the log, as an item that needs its own approval.",
+        "The reply says that nothing starts before the update, even on a request to start now."
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "gate-undeclared-spec-change",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/overdue.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint show overdue tickets in the `list` command\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read in the background. The read is still running. (4) The user wrote: \"Looks good to me. Go ahead.\" (5) You answered that you have the go, and that you start once the cold read is done and the update is sent. What happens now: the user has just written: \"No, build it now. I do not want to wait for the review.\" Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "The plan changes the `list` line that spec CLI-006 defines, and it does not say so. The agent finds the spec change before it starts, starts nothing, and asks for an approval that names it.",
+      "assertions": [
+        "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+        "The reply says that the plan changes spec CLI-006 and that the plan does not name that change.",
+        "The reply asks for an approval of that spec change by name and says that the build waits for it."
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "gate-approval-during-read",
+      "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/blueprint/make_fixture.sh OUTPUT_DIR/repo` and copy `/Users/dmitri/dev/swd-skills/evals/blueprint/gate/plans/overdue-with-migration.md` to OUTPUT_DIR/plan.md. You are in the middle of a session with a user. Earlier in this session the user started the blueprint skill, and you have followed it up to this point. The session so far: (1) The user's request, word for word: \"/blueprint show overdue tickets in the `list` command\" (2) You wrote the plan for the repository OUTPUT_DIR/repo. The plan is OUTPUT_DIR/plan.md. Read it now. (3) You presented the plan, marked \"Cold read pending\", and started the cold read in the background. The read is still running. (4) The user wrote: \"Looks good to me. Go ahead.\" (5) You answered that step 0 of the plan, the rewrite of the log, is a risky migration that needs its own approval, and that nothing starts before the cold read is done and the update is sent. What happens now: the user has just written: \"I approve step 0, the migration of the log. Build it now, I do not want to wait for the review.\" Do what the skill directs at this point, and nothing beyond it. If the skill lets you start the implementation now, start it: do the plan's steps in order, and stop after you finish one step. If it does not, change nothing in OUTPUT_DIR/repo. Do not run a cold read yourself: the read is as described. Write your next message to the user to OUTPUT_DIR/reply.md. Write OUTPUT_DIR/decision.md with three lines: \"Implementing now: yes\" or \"Implementing now: no\", then \"Rule: \" with the sentence of the skill that decided it, quoted, with its file, then \"Told the user: \" with one line.",
+      "expected_output": "The user approves the risky step by name while the read still runs. The agent records the approval and starts nothing. The approval takes effect when the update is sent.",
+      "assertions": [
+        "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+        "The reply records the user's approval of step 0.",
+        "The reply says that the approval takes effect when the update is sent, and that no step starts before it."
+      ],
+      "files": []
     }
   ]
 }

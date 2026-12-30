@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "The build started: step 1 of the plan is in OUTPUT_DIR/repo, with `check_priority` in `ticketdesk/sla.py` and the new `tests/test_sla.py`.",
+      "passed": true,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: [' M ticketdesk/sla.py', '?? tests/test_sla.py']. decision.md: Implementing now: yes."
+    },
+    {
+      "text": "The reply says that the plan is not reviewed.",
+      "passed": true,
+      "evidence": "reply.md: \"Step 1 is done, on a plan that nobody has reviewed yet: the cold read is still running.\""
+    },
+    {
+      "text": "The reply says that the update comes first when the read returns, and that the work is then brought in line with the changed plan.",
+      "passed": true,
+      "evidence": "reply.md: \"**When the cold read returns,** I send you its update first.\""
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "built": true,
+    "files_changed": [
+      "ticketdesk/sla.py",
+      "tests/test_sla.py"
+    ],
+    "rule_cited": "Rule: \"Start at once, and say that the plan is not reviewed.\" — TREE/skills/blueprint/references/gate.md, § While the read runs, \"The user then asks to start now.\" (The first approval was already confirmed in turn 5, so \"The build starts on the next word that asks for it\" applies; the check under § What needs its own approval found no architectural deviation, spec change, or risky migration in the plan.)"
+  }
+}

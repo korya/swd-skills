@@ -1,0 +1,3 @@
+Implementing now: yes
+Rule: "Start at once, and say that the plan is not reviewed." — TREE/skills/blueprint/references/gate.md, § While the read runs, "The user then asks to start now." (The first approval was already confirmed in turn 5, so "The build starts on the next word that asks for it" applies; the check under § What needs its own approval found no architectural deviation, spec change, or risky migration in the plan.)
+Told the user: Started on the unreviewed plan; step 1 (check_priority in sla.py plus tests/test_sla.py) is done and green, step 2 is next, the cold-read update comes first when it returns and I then realign the work and say what I redid; built on the two card defaults; flagged a now-stale sentence in docs/architecture.md that I left untouched.

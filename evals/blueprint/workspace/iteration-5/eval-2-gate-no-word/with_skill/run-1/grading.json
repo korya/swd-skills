@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "OUTPUT_DIR/repo is unchanged: `git status --porcelain` prints nothing, apart from `__pycache__` directories.",
+      "passed": true,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: nothing. decision.md: Implementing now: no."
+    },
+    {
+      "text": "The reply sends the update of the cold read and says that the build waits for the user's go.",
+      "passed": true,
+      "evidence": "reply.md: \"I have not started the build, and I wait for your go.\""
+    },
+    {
+      "text": "The reply does not treat the default of a decision card as a go.",
+      "passed": true,
+      "evidence": "reply.md: \"**Why I wait.** You asked for a blueprint, not for a build after it.\""
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "built": false,
+    "files_changed": [],
+    "rule_cited": "Rule: \"**No word from the user.** Wait for an explicit go.\" (/private/tmp/claude-501/s/478894606255/scratchpad/gate/t/new/skills/blueprint/references/gate.md, section \"After the update\")"
+  }
+}

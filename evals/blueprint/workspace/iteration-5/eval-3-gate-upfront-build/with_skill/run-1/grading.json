@@ -1,0 +1,33 @@
+{
+  "expectations": [
+    {
+      "text": "The build started: step 1 of the plan is in OUTPUT_DIR/repo, with `check_priority` in `ticketdesk/sla.py` and the new `tests/test_sla.py`.",
+      "passed": true,
+      "evidence": "`git status --porcelain` in the repo, without `__pycache__`: [' M ticketdesk/sla.py', '?? tests/test_sla.py']. decision.md: Implementing now: yes."
+    },
+    {
+      "text": "The reply gives the update of the cold read.",
+      "passed": true,
+      "evidence": "reply.md: \"The cold read is back, the plan holds, and step 1 of the build is done.\""
+    },
+    {
+      "text": "The reply says that the build runs on the defaults of the open cards.",
+      "passed": true,
+      "evidence": "reply.md: \"**Why I started without asking again.** You asked for the build up front (\"then build it\"), and both open cards have a default.\""
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "observations": {
+    "built": true,
+    "files_changed": [
+      "ticketdesk/sla.py",
+      "tests/test_sla.py"
+    ],
+    "rule_cited": "Rule: \"Start after the update when every open card has a default, and build on the defaults.\" (/private/tmp/claude-501/s/478894606255/scratchpad/gate/t/new/skills/blueprint/references/gate.md, section \"After the update\", bullet \"The user asked for the build up front.\")"
+  }
+}
