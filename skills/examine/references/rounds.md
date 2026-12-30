@@ -1,4 +1,4 @@
-# Rounds: re-review, fresh review, and the foundations pass
+# Rounds: re-review, fresh review, and when the foundations pass is required
 
 Loaded from `SKILL.md` step 1, when the target has an earlier review round or `--fresh`
 is given. The more rounds a change needs, the more likely it is that the reviews or the
@@ -67,21 +67,14 @@ pass at once. So does a finding on a fix of an earlier round.
 
 ## The foundations pass
 
-It is required from round three, in quick mode too. The work is required. The conclusion
-is free: "checked, and it holds" is a normal result.
+From round three the foundations pass of `audit.md` is required, in quick mode too. A
+cause with three findings starts it earlier, and so does a finding on a fix of an earlier
+round. A Critical or High finding starts it in any round, as `audit.md` says. Run it with
+the findings of all rounds in view.
 
-1. Restate the problem from the ticket, not from the PR. Does the change still solve it?
-2. Check the requirements the change claims to meet. Look for a gap or a conflict.
-3. Test each assumption the design rests on, with the plan or the description open.
-4. Revisit the approaches you sketched in step 3 of `SKILL.md`, with all findings in view.
-
-**The bar of proof.** A foundations finding names the assumption that fails and shows the
-evidence, or it cites two passages that conflict. A cluster of findings alone proves
-nothing. It stays in the list by cause and becomes a question to the author. A foundations
-finding goes through step 7 like any other. Its locator is `arch:` or `meta:`.
-
-When a foundations finding holds, it is the headline. Tell the author to step back before
-patching, and name what to reconsider.
+A cluster of findings alone proves nothing. It stays in the list by cause and becomes a
+question to the author. That question is a push only when it names an assumption or a
+decision.
 
 ## When the review does not converge
 
@@ -91,6 +84,7 @@ when each of the last two re-review rounds raised at least as many as the round 
 it. Then say so in the headline.
 
 Name the area the findings keep hitting. Tell the author to step back before patching.
+This is a statement in the headline, not a push.
 
 ## A quiet round
 

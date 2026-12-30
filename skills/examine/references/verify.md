@@ -33,6 +33,9 @@ what production is made of.
 - Low candidates and Suggestions may skip verification.
 - An Occam candidate's failure scenario is its concrete cost. Its refutation is the cited
   constraint that justifies the complexity.
+- A proposal needs a CONFIRMED Issue behind it. Walk the proposed design against the
+  constraints of steps 1 and 2. Check that each finding it lists as removed could not occur
+  under it. A proposal that fails becomes a Suggestion, or it is dropped.
 
 ## Gap sweep
 

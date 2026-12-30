@@ -1,7 +1,7 @@
 # Decisions: a question the reader can answer cold
 
 A skill reads this file before it asks the user to decide anything. `/spec`, `/blueprint`,
-`/revise`, and `/rca` do.
+`/revise`, `/rca`, `/examine`, and `/next` do.
 
 The user starts a skill and then works on something else. They come back to a question an
 hour later, with none of the context in their head. A question that needs the
