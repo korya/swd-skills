@@ -63,7 +63,8 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
    context.
 7. **Update and gate.** When the read returns, give each finding a verdict, fix the spec,
    and lint it again. Send the update that `cold-read.md` describes. A spec is a contract,
-   so the user signs off before anything downstream builds on it. Committing and PR-ing it
+   so the user signs off before anything downstream builds on it. A cold read, pending or
+   finished, is not that sign-off. Committing and PR-ing it
    is `/submit`'s job, on request.
 
 ## Definition of done

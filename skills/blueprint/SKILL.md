@@ -31,6 +31,7 @@ file at the step named.
 | `../../assets/decisions.md` | step 10 | the decision card: how to ask the user |
 | `../../assets/cold-read.md` | step 10 | the cold read: present first, one fresh reader, the brief, the verdicts |
 | `references/artifact.md` | step 10, only with `--artifact` | the illustrated explainer: what it holds, when it is updated |
+| `references/gate.md` | step 10, when the user answers during the read, and step 11 | when implementation may start |
 | `references/rationalizations.md` | when tempted to skip a step | why each shortcut fails |
 
 ## Workflow
@@ -62,11 +63,14 @@ file at the step named.
     the headline, the approach summary, the plan's path, and each open question as a
     decision card. Then start the cold read. One fresh subagent reads the plan and the
     repo with none of your context. With `--artifact`, read `references/artifact.md` and
-    build the explainer while the read runs.
+    build the explainer while the read runs. The explainer is part of the plan. If the
+    user answers while the read runs, read `references/gate.md` first.
 11. **Update and gate.** When the read returns, give each finding a verdict, fix the plan,
-    and lint it again. Send the update that `cold-read.md` describes, and wait. With
-    `--artifact`, update the explainer too. Nothing is built before the update. An architectural deviation, a spec change, or a risky
-    migration needs explicit approval before implementation. Never proceed on auto mode.
+    and lint it again. Send the update that `cold-read.md` describes. With `--artifact`,
+    update the explainer too. Then read `references/gate.md`, which says when
+    implementation may start. Without a go from the user, wait. An architectural
+    deviation, a spec change, or a risky migration needs an approval that names it. Auto
+    mode is never an approval.
 
 ## Definition of done
 
