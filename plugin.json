@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "swd",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Software development skills: product specs, deep planning, root-cause analysis, agent-oriented repo docs, spec-aware rebasing, PR review, PR submission, review revision, end-user e2e testing, spec drift checks, and post-merge cleanup.",
   "author": {
     "name": "korya"

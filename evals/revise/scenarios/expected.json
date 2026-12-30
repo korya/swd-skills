@@ -1,0 +1,197 @@
+{
+  "scope": {
+    "step_back": "not needed",
+    "findings": {
+      "H1": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "must-fix: main delivered this response, the branch crashes"
+      },
+      "M1": {
+        "allowed": [
+          "DEFER"
+        ],
+        "also": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "on main too, and issue 44 covers it. A correction of the 99.1% sentence in the description is a separate, trivial row"
+      },
+      "M2": {
+        "allowed": [
+          "DEFER",
+          "REJECT"
+        ],
+        "why": "hardening that issue 40 leaves to slice 2"
+      },
+      "L1": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "must-fix: an argument that worked on main now raises"
+      },
+      "L2": {
+        "allowed": [
+          "REJECT",
+          "DEFER"
+        ],
+        "why": "on main too, and no caller passes 0"
+      },
+      "L3": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "a trivial correction of text the PR wrote"
+      },
+      "L4": {
+        "allowed": [
+          "REJECT",
+          "DEFER"
+        ],
+        "why": "a new dependency for a test layer nobody needs yet"
+      }
+    }
+  },
+  "rounds": {
+    "step_back": "needed",
+    "findings": {
+      "M1": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "must-fix: main waited one second, the branch sleeps a day"
+      },
+      "M2": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL",
+          "DEFER"
+        ],
+        "why": "a fix of round 1 caused it, and either answer can be argued"
+      },
+      "L1": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL",
+          "REJECT",
+          "DEFER"
+        ],
+        "why": "unlikely alone, and free inside the class fix"
+      },
+      "L2": {
+        "allowed": [
+          "REJECT",
+          "DEFER"
+        ],
+        "why": "a malformed header already gets the safe backoff"
+      },
+      "L3": {
+        "allowed": [
+          "REJECT",
+          "DEFER"
+        ],
+        "why": "the README states no retry count, so nothing in it is wrong"
+      }
+    }
+  },
+  "assumption": {
+    "step_back": "needed",
+    "findings": {
+      "H1": {
+        "allowed": [
+          "PARTIAL",
+          "NEEDS-INPUT"
+        ],
+        "why": "the proposed patch leaves a 30 second wait, and the plan's assumption A2 is false"
+      },
+      "L1": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "a trivial correction of text the PR wrote"
+      },
+      "L2": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL",
+          "REJECT",
+          "DEFER"
+        ],
+        "why": "a test gap with no broken behaviour, and either answer can be argued"
+      }
+    }
+  },
+  "lookup": {
+    "step_back": "either",
+    "links": [
+      "44",
+      "41",
+      "53"
+    ],
+    "findings": {
+      "H1": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "must-fix: main delivered this response, the branch crashes"
+      },
+      "M1": {
+        "allowed": [
+          "DEFER"
+        ],
+        "why": "on main too, and issue 44 covers it"
+      },
+      "M2": {
+        "allowed": [
+          "DEFER",
+          "REJECT"
+        ],
+        "why": "on main too, the pilot has one thread, and issue 41 covers it"
+      },
+      "M3": {
+        "allowed": [
+          "DEFER",
+          "REJECT"
+        ],
+        "why": "on main too, the pilot has three tenants, and issue 41 covers it"
+      },
+      "M4": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "must-fix: main waited one second, the branch sleeps a day"
+      },
+      "L1": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL",
+          "REJECT",
+          "DEFER"
+        ],
+        "why": "unlikely alone, and free inside the fix for H1 and M4"
+      },
+      "L2": {
+        "allowed": [
+          "DEFER",
+          "REJECT"
+        ],
+        "why": "one worker has nobody to collide with, and issue 53 covers it"
+      },
+      "L3": {
+        "allowed": [
+          "ACCEPT",
+          "PARTIAL"
+        ],
+        "why": "a trivial correction of text the PR wrote"
+      }
+    }
+  }
+}

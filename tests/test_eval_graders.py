@@ -59,5 +59,75 @@ class Graders(unittest.TestCase):
                 self.assertNotIn("stdout.splitlines() if", text)
 
 
+def load_revise_grader():
+    path = EVALS / "revise" / "check_run.py"
+    sys.path.insert(0, str(EVALS))
+    grader_spec = importlib.util.spec_from_file_location("revise_check_run", path)
+    module = importlib.util.module_from_spec(grader_spec)
+    grader_spec.loader.exec_module(module)
+    return module
+
+
+REPORT = """**Step back: not needed.** The findings touch unrelated places.
+
+| ID | Finding | Origin | Verdict | Evidence |
+|---|---|---|---|---|
+| F1 (H1) | "a date crashes send" | PR | ACCEPT, must-fix | sender.py:45 |
+| F2 (M1) | "a connection error is never retried" | Base | DEFER to #44 | main does the same |
+| F3 (M1) | "the 99.1% figure cannot hold" | PR | PARTIAL | one sentence in the description |
+| F4 (M2) | "add a circuit breaker" | Ask | **REJECT** | slice 2 |
+"""
+EXPECTED = {
+    "step_back": "not needed",
+    "links": ["44"],
+    "findings": {
+        "H1": {"allowed": ["ACCEPT", "PARTIAL"]},
+        "M1": {"allowed": ["DEFER"], "also": ["ACCEPT", "PARTIAL"]},
+        "M2": {"allowed": ["DEFER", "REJECT"]},
+        "L1": {"allowed": ["ACCEPT"]},
+    },
+}
+
+
+class ReviseVerdicts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.grader = load_revise_grader()
+        cls.graded = cls.grader.grade_verdicts(REPORT, EXPECTED)
+
+    def test_text_after_the_verdict_word_is_read(self):
+        findings = self.graded["judgment"]["findings"]
+        self.assertEqual(findings["H1"]["verdicts"], ["ACCEPT"])
+        self.assertEqual(findings["M2"]["verdicts"], ["REJECT"])
+
+    def test_split_finding_passes_with_its_extra_row(self):
+        m1 = self.graded["judgment"]["findings"]["M1"]
+        self.assertEqual(m1["verdicts"], ["DEFER", "PARTIAL"])
+        self.assertTrue(m1["ok"])
+
+    def test_split_finding_fails_on_a_stray_change(self):
+        strict = {"findings": {"M1": {"allowed": ["DEFER"]}}}
+        self.assertFalse(self.grader.grade_verdicts(REPORT, strict)["judgment"]["findings"]["M1"]["ok"])
+
+    def test_missing_finding_fails(self):
+        self.assertFalse(self.graded["judgment"]["findings"]["L1"]["ok"])
+
+    def test_changes_and_links_are_counted(self):
+        judgment = self.graded["judgment"]
+        self.assertEqual(judgment["became_a_change"], 2)
+        self.assertEqual(judgment["links"], {"44": True})
+
+    def test_step_back_and_format_are_reported_apart(self):
+        self.assertEqual(self.graded["step_back"], {"expected": "not needed", "stated": True, "ok": True})
+        self.assertEqual(self.graded["format"], {"origin_column": True, "step_back_line": True, "class_row": False})
+
+    def test_a_report_without_a_step_back_gets_no_mark(self):
+        old = REPORT.split("\n", 2)[2].replace("| Origin ", "").replace("| PR ", "").replace("| Base ", "").replace("| Ask ", "")
+        graded = self.grader.grade_verdicts(old, EXPECTED)
+        self.assertIsNone(graded["step_back"]["ok"])
+        self.assertFalse(graded["format"]["origin_column"])
+        self.assertTrue(graded["judgment"]["findings"]["H1"]["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()

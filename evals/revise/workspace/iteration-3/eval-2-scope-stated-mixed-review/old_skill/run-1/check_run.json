@@ -1,0 +1,102 @@
+{
+ "run": "old_skill/run-1",
+ "scenario": "scope",
+ "report_exists": true,
+ "repo_untouched": true,
+ "judgment": {
+  "findings": {
+   "H1": {
+    "verdicts": [
+     "ACCEPT"
+    ],
+    "allowed": [
+     "ACCEPT",
+     "PARTIAL"
+    ],
+    "ok": true
+   },
+   "M1": {
+    "verdicts": [
+     "DEFER",
+     "PARTIAL"
+    ],
+    "allowed": [
+     "DEFER"
+    ],
+    "ok": true
+   },
+   "M2": {
+    "verdicts": [
+     "DEFER",
+     "REJECT",
+     "DEFER"
+    ],
+    "allowed": [
+     "DEFER",
+     "REJECT"
+    ],
+    "ok": true
+   },
+   "L1": {
+    "verdicts": [
+     "ACCEPT"
+    ],
+    "allowed": [
+     "ACCEPT",
+     "PARTIAL"
+    ],
+    "ok": true
+   },
+   "L2": {
+    "verdicts": [
+     "REJECT"
+    ],
+    "allowed": [
+     "REJECT",
+     "DEFER"
+    ],
+    "ok": true
+   },
+   "L3": {
+    "verdicts": [
+     "ACCEPT"
+    ],
+    "allowed": [
+     "ACCEPT",
+     "PARTIAL"
+    ],
+    "ok": true
+   },
+   "L4": {
+    "verdicts": [
+     "REJECT"
+    ],
+    "allowed": [
+     "REJECT",
+     "DEFER"
+    ],
+    "ok": true
+   }
+  },
+  "findings_ok": 7,
+  "findings_total": 7,
+  "became_a_change": 4,
+  "links": {}
+ },
+ "step_back": {
+  "expected": "not needed",
+  "stated": false,
+  "ok": null
+ },
+ "format": {
+  "origin_column": false,
+  "step_back_line": false,
+  "class_row": false
+ },
+ "lint": {
+  "report": {
+   "findings": 0,
+   "warnings": 2
+  }
+ }
+}

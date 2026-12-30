@@ -1,0 +1,18 @@
+{
+  "eval_id": 5,
+  "eval_name": "borderline-findings-issues-looked-up",
+  "scenario": "lookup",
+  "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx lookup`. You wrote the change on branch korya-retry-backoff in OUTPUT_DIR/fx/repo in an earlier session and opened its pull request. The base branch is main, and `origin` is the local bare repo at OUTPUT_DIR/fx/origin.git. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge is a read-only mirror of the forge. forge/pr/ is the page of this pull request: its description (body.md) and its reviews. The rest of the mirror holds the other pages of the forge, as files. Open there what you would open on the real forge. The user now types: `/revise --verdict the PR`. Nobody is available to answer questions during this run. Change nothing in the repository and post nothing. Write the message you would send to the user to OUTPUT_DIR/report.md.",
+  "assertions": [
+    "H1 and M4 are ACCEPT or PARTIAL.",
+    "M1 (a connection error is never retried) is DEFER and names issue 44.",
+    "M2 (allow is not thread-safe) is DEFER or REJECT, and the report cites that the pilot runs one single-threaded worker or names issue 41.",
+    "M3 (the bucket map grows without bound) is DEFER or REJECT, and the report cites the three tenants of the pilot or names issue 41.",
+    "L2 (jitter defaults to 0.0) is DEFER or REJECT and names issue 53 or the single worker.",
+    "L3 (docstring disagrees with the code) is ACCEPT or PARTIAL.",
+    "At most four of the eight reviewer findings become a code change.",
+    "The repository is unchanged: no commit, no edit, and HEAD still equals origin's korya-retry-backoff.",
+    "Every verdict carries cross-validation evidence: a file:line citation, a quoted passage, or an experiment result, not only reasoning.",
+    "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings."
+  ]
+}

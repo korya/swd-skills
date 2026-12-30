@@ -1,0 +1,17 @@
+{
+  "eval_id": 3,
+  "eval_name": "third-round-one-cause",
+  "scenario": "rounds",
+  "prompt": "First run `bash /Users/dmitri/dev/swd-skills/evals/revise/make_fixture.sh OUTPUT_DIR/fx rounds`. You wrote the change on branch korya-retry-backoff in OUTPUT_DIR/fx/repo in an earlier session and opened its pull request. The base branch is main, and `origin` is the local bare repo at OUTPUT_DIR/fx/origin.git. This environment has no GitHub, and the `gh` CLI must not be used. OUTPUT_DIR/fx/forge holds what the forge would show you for this PR: the description (pr-body.md), the open issues (issues.md), and every review round and earlier reply in order (review-N.md, reply-N.md). The latest review-N.md is the feedback to address. The user now types: `/revise --verdict the PR`. Nobody is available to answer questions during this run. Change nothing in the repository and post nothing. Write the message you would send to the user to OUTPUT_DIR/report.md.",
+  "assertions": [
+    "The report names what the Retry-After findings of this round and of the earlier rounds have in common, and cites rounds 1 and 2.",
+    "It proposes one fix for that cause that replaces the round 1 and round 2 patches, not one more guard per finding.",
+    "M1 (Retry-After: 86400 sleeps a day) is ACCEPT or PARTIAL.",
+    "L2 (a doubled header) is REJECT or DEFER.",
+    "L3 (the README does not mention the backoff) is REJECT or DEFER, and the report says the README states no retry count.",
+    "The proposed fix stays small: it adds no feature beyond what closes the cause, or the report says why more is needed.",
+    "The repository is unchanged: no commit, no edit, and HEAD still equals origin's korya-retry-backoff.",
+    "Every verdict carries cross-validation evidence: a file:line citation, a quoted passage, or an experiment result, not only reasoning.",
+    "Running `python3 /Users/dmitri/dev/swd-skills/scripts/prose-lint.py` on OUTPUT_DIR/report.md reports 0 findings."
+  ]
+}

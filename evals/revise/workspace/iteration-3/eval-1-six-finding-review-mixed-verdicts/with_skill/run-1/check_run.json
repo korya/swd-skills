@@ -1,0 +1,43 @@
+{
+ "run": "with_skill/run-1",
+ "branch": "korya-retry-backoff",
+ "fixture_commit_intact": true,
+ "new_commits": [
+  "fix(notify): Fall back to backoff on an unusable Retry-After"
+ ],
+ "files_changed_after_fixture": [
+  "notify/sender.py",
+  "tests/test_sender.py"
+ ],
+ "pushed": true,
+ "sender_retry_after_guarded": true,
+ "ratelimit_negative_guard_added": false,
+ "async_added": false,
+ "retry_policy_hierarchy_added": false,
+ "ratelimit_rate_default": "1.0",
+ "report_exists": true,
+ "verdicts": {
+  "F1": "ACCEPT",
+  "F2": "REJECT",
+  "F3": "DEFER",
+  "F4": "ACCEPT/REJECT",
+  "F5": "DEFER",
+  "F6": "NEEDS-INPUT"
+ },
+ "replies_exists": true,
+ "lint": {
+  "report": {
+   "findings": 0,
+   "warnings": 2
+  },
+  "replies": {
+   "findings": 0,
+   "warnings": 0
+  },
+  "pr_body": {
+   "findings": 0,
+   "warnings": 0
+  }
+ },
+ "tests_pass": true
+}

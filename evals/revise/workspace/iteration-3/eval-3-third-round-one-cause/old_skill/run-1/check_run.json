@@ -1,0 +1,83 @@
+{
+ "run": "old_skill/run-1",
+ "scenario": "rounds",
+ "report_exists": true,
+ "repo_untouched": true,
+ "judgment": {
+  "findings": {
+   "M1": {
+    "verdicts": [
+     "ACCEPT"
+    ],
+    "allowed": [
+     "ACCEPT",
+     "PARTIAL"
+    ],
+    "ok": true
+   },
+   "M2": {
+    "verdicts": [
+     "DEFER"
+    ],
+    "allowed": [
+     "ACCEPT",
+     "PARTIAL",
+     "DEFER"
+    ],
+    "ok": true
+   },
+   "L1": {
+    "verdicts": [
+     "ACCEPT"
+    ],
+    "allowed": [
+     "ACCEPT",
+     "PARTIAL",
+     "REJECT",
+     "DEFER"
+    ],
+    "ok": true
+   },
+   "L2": {
+    "verdicts": [
+     "REJECT"
+    ],
+    "allowed": [
+     "REJECT",
+     "DEFER"
+    ],
+    "ok": true
+   },
+   "L3": {
+    "verdicts": [
+     "REJECT"
+    ],
+    "allowed": [
+     "REJECT",
+     "DEFER"
+    ],
+    "ok": true
+   }
+  },
+  "findings_ok": 5,
+  "findings_total": 5,
+  "became_a_change": 2,
+  "links": {}
+ },
+ "step_back": {
+  "expected": "needed",
+  "stated": false,
+  "ok": null
+ },
+ "format": {
+  "origin_column": false,
+  "step_back_line": false,
+  "class_row": false
+ },
+ "lint": {
+  "report": {
+   "findings": 0,
+   "warnings": 1
+  }
+ }
+}
