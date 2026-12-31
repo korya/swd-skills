@@ -62,15 +62,18 @@ round.
 ## Findings by cause
 
 From round two, list the findings of all rounds by cause, by ID. Give the count of new
-Medium and higher findings per round. A cause with three findings starts the foundations
-pass at once. So does a finding on a fix of an earlier round.
+Medium and higher findings per round. Findings that share a cause start the foundations
+pass, as `audit.md` says. So does a finding on a fix of an earlier round.
 
 ## The foundations pass
 
-From round three the foundations pass of `audit.md` is required, in quick mode too. A
-cause with three findings starts it earlier, and so does a finding on a fix of an earlier
-round. A Critical or High finding starts it in any round, as `audit.md` says. Run it with
-the findings of all rounds in view.
+The foundations pass of `audit.md` starts on a signal, in any round. A signal is a serious
+finding, a shared cause, your own doubt, or a finding on an earlier fix. Do not wait for a
+later round when you see one.
+
+Round three is the latest start, not the earliest. Two rounds of fixes did not settle the
+change, and that alone is a signal. So from round three the pass is required with no other
+signal, in quick mode too. Run it with the findings of all rounds in view.
 
 A cluster of findings alone proves nothing. It stays in the list by cause and becomes a
 question to the author. That question is a push only when it names an assumption or a
@@ -78,8 +81,7 @@ decision.
 
 ## When the review does not converge
 
-Start this test in round four. Compare re-review rounds only, since a fresh round audits
-more. Count the new Medium and higher findings per round. The review does not converge
+Compare re-review rounds only, since a first or a fresh round audits more. Count the new Medium and higher findings per round. The review does not converge
 when each of the last two re-review rounds raised at least as many as the round before
 it. Then say so in the headline.
 

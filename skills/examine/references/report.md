@@ -77,7 +77,8 @@ under Issues, with its old ID.>
 new Medium and higher findings per round.>
 
 ## Foundations
-<When the foundations pass ran. What was checked, and the result of each check. Write this
+<When the foundations pass ran. What started it, what was checked, and the result of each
+check. Write this
 section also when everything holds.>
 
 ## Issues
@@ -176,8 +177,8 @@ Each item needs evidence: a quote from the diff, a doc path, or a CI line.
   Nothing was pushed or triggered without the user's request.
 - [ ] From round two: the round, the mode and its reason are stated, every earlier finding
   has a status, and the findings are listed by cause.
-- [ ] The foundations pass ran when a Critical or High finding or the round required it,
-  and its section says what was checked.
+- [ ] The foundations pass ran when `audit.md` named a reason for it, and its section says
+  what started it and what was checked.
 - [ ] Every push names one assumption or decision. Every proposal answers a CONFIRMED
   Issue of High or above, was checked per `verify.md`, and states what it removes, its
   cost and its options.

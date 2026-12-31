@@ -96,8 +96,8 @@ and synthesis.
    candidate an independent verdict from a subagent that sees only the diff, the files, and
    the candidate. Then make one fresh-eyes sweep for what the list missed.
 8. **Synthesize.** Read `../../assets/writing.md` and `references/report.md` now. Assign
-   severities. With a Critical or High finding, or when `rounds.md` requires it, run the
-   foundations pass of `audit.md`. A new finding or a proposal from it goes back through
+   severities. Run the foundations pass of `audit.md` when it names a reason: a serious
+   finding, a shared cause, your own doubt, or the round. A new finding or a proposal from it goes back through
    step 7. Then
    build the report. From round two it has the sections of `rounds.md`.
 9. **Report.** Save the report and lint it with `<plugin root>/scripts/prose-lint.py`.

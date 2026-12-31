@@ -107,8 +107,16 @@ A serious finding can be a bug. It can also be a symptom of a hole in the design
 pass asks which. When it runs, the work is required. The conclusion is free: "checked, and
 it holds" is a normal result.
 
-**When.** In any round, when a Critical or High finding survived step 7. Also when
-`rounds.md` requires it.
+**When.** In any round, the first one too, when one of these holds:
+
+- A Critical or High finding survived step 7.
+- Several findings share one cause, whatever their severity.
+- You doubt an assumption or a decision that the design rests on, and you can name it.
+- `rounds.md` requires it.
+
+You have read the problem, the code and the design, so trust that doubt. It needs no
+serious finding and no proof to start the pass. An unease that you cannot name starts
+nothing.
 
 1. Restate the problem from the ticket, not from the PR. Does the change still solve it?
 2. Check the requirements the change claims to meet. Look for a gap, a conflict, or a
@@ -116,8 +124,8 @@ it holds" is a normal result.
 3. Test each assumption the design rests on, with the plan or the description open.
 4. Revisit the approaches you sketched in step 3 of `SKILL.md`, with all findings in view.
 
-Then ask of each Critical or High finding one question. Could another bug of this kind
-exist that the obvious fix would not catch? Name the level of the hole: the requirements, the design, or
+Then ask one question of each Critical or High finding, and of each shared cause. Could
+another bug of this kind exist that the obvious fix would not catch? Name the level of the hole: the requirements, the design, or
 the implementation. A hole in the implementation needs its fix and no more.
 
 **A push.** It needs a signal only. One signal is a check that fails without proof. The
