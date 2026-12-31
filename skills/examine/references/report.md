@@ -9,7 +9,7 @@ The report carries six signals:
 
 - **What was done well.** Concrete, with a `file:line`. Always present.
 - **Issues.** Verified problems in the present change, each with a severity.
-- **Questions.** Doubts with no named mechanism. The author can often answer in a minute
+- **Questions.** Doubts with no named mechanism, and pushes. The author can often answer in a minute
   what would take you an hour to prove.
 - **Suggestions.** Better alternatives the author may decline.
 - **Gaps.** Absences of low consequence.
@@ -59,7 +59,8 @@ rounds that were counted, each with its author and date.>
 
 ## Headline
 <One sentence: merge, merge with fixes, or hold. A failed approach gate is the headline.
-So is a foundations finding, and so is a review that does not converge.>
+So is a foundations finding, and so is a review that does not converge. Mention a push
+or a proposal here too.>
 
 ## Approach fit
 <"matches the obvious approach: <which>", "diverges for a real constraint: <cited>", or
@@ -76,8 +77,9 @@ under Issues, with its old ID.>
 new Medium and higher findings per round.>
 
 ## Foundations
-<From round three, or when a cluster started the pass. What was checked, and the result
-of each check. Write this section also when everything holds.>
+<When the foundations pass ran. What started it, what was checked, and the result of each
+check. Write this
+section also when everything holds.>
 
 ## Issues
 
@@ -92,6 +94,8 @@ of each check. Write this section also when everything holds.>
 - **Why Critical:** <the failure mode, and why it cannot ship>
 - **Fix:** <the concrete change>
 - **Cites:** <docs/path.md §section> (omit if no project rule applies)
+- **Proposal:** / **Removes:** / **Costs:** / **Options:** / **Recommendation:** (only for a
+  design-level Issue with a better design, per `audit.md`)
 
 ### High (should fix before merge)
 <same block, with **Why High:**>
@@ -106,6 +110,8 @@ of each check. Write this section also when everything holds.>
 
 ## Questions
 - **Q1** [locator] <a question the author can answer>
+- **Q2** [locator] Step back: <the assumption or decision to check again, and the findings
+  that point to it> (a push, per `audit.md`)
 
 ## Suggestions
 
@@ -171,5 +177,9 @@ Each item needs evidence: a quote from the diff, a doc path, or a CI line.
   Nothing was pushed or triggered without the user's request.
 - [ ] From round two: the round, the mode and its reason are stated, every earlier finding
   has a status, and the findings are listed by cause.
-- [ ] From round three: the foundations pass ran, and its section says what was checked.
+- [ ] The foundations pass ran when `audit.md` named a reason for it, and its section says
+  what started it and what was checked.
+- [ ] Every push names one assumption or decision. Every proposal answers a CONFIRMED
+  Issue of High or above, was checked per `verify.md`, and states what it removes, its
+  cost and its options.
 - [ ] The report stayed local or went to the PR as one authorized comment.

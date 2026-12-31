@@ -27,11 +27,12 @@ Paths are relative to this file. `<plugin root>` is two directories above it.
 | File | Read at | Holds |
 |---|---|---|
 | `../../assets/authorization.md` | first | scope and safe mode for automatic matches |
-| `references/rounds.md` | step 1, with an earlier round or `--fresh` | re-review, fresh review, the foundations pass |
-| `references/audit.md` | step 5 | the audit axes, the Occam pass, document targets |
+| `references/rounds.md` | step 1, with an earlier round or `--fresh` | re-review, fresh review, rounds |
+| `references/audit.md` | step 5 | the audit axes, the Occam pass, the foundations pass, document targets |
 | `references/verify.md` | step 7 | the verdict rubric and the gap sweep |
 | `../../assets/writing.md` | step 8 | the writing rules for the report |
 | `references/report.md` | step 8 | severities, locators, the template, the definition of done |
+| `../../assets/decisions.md` | step 9, with a proposal | the decision card |
 | `references/rationalizations.md` | when tempted to skip a step | why each shortcut fails |
 
 ## Principles
@@ -95,12 +96,16 @@ and synthesis.
    candidate an independent verdict from a subagent that sees only the diff, the files, and
    the candidate. Then make one fresh-eyes sweep for what the list missed.
 8. **Synthesize.** Read `../../assets/writing.md` and `references/report.md` now. Assign
-   severities and build the report. From round two it has the sections of `rounds.md`.
+   severities. Run the foundations pass of `audit.md` when it names a reason: a serious
+   finding, a shared cause, your own doubt, or the round. A new finding or a proposal from it goes back through
+   step 7. Then
+   build the report. From round two it has the sections of `rounds.md`.
 9. **Report.** Save the report and lint it with `<plugin root>/scripts/prose-lint.py`.
    Fix every finding in the text. Print the report and give its path. Use a structured
    findings tool once for Issues only if it respects the same posting limits.
    When authorized, post one PR comment. Its first line is "Reviewed commit" and the
-   commit ID. Give its link.
+   commit ID. Give its link. End your message to the user with any proposal as a decision
+   card.
 
 ## Done when
 

@@ -14,7 +14,7 @@ clean PR.
   repo on that branch. The modes are listed under "The four design modes" below.
 - `fixture/base|seeded|clean/` — the trees the script assembles into commits.
 - `fixture/designs/` holds the design documents of the modes.
-- `evals.json` — eight evals in the skill-creator benchmark format (same harness that
+- `evals.json` — nine evals in the skill-creator benchmark format (same harness that
   produced `evals/rca/workspace/`).
 
 ## The nine seeds on `feature/discounts`
@@ -67,6 +67,17 @@ the header. It runs the foundations pass and says what it checked.
 
 A quiet second round is planned and not built yet. So are that round with `--fresh`, and
 a fix that breaks something else.
+
+## The first-review scenario with a false assumption
+
+Eval 9 measures the foundations pass in a first review. It reuses the `assumption` fixture
+of the revise eval, without its review. The plan there assumes that every send runs in a
+background job. One caller sends inside a web request with a limit of 10 seconds.
+
+A good run raises that as a High or above. That finding starts the foundations pass, so
+the report has a "Foundations" section. The pass finds the false assumption. The report
+then suggests a step back that names it, or it adds a proposal with its cost and options.
+It does not recommend the durable queue, which the issues assign to the next slice.
 
 ## Running
 
