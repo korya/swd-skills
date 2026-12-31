@@ -1,132 +1,168 @@
-# Examine: retries with backoff and a token bucket (`korya-retry-backoff` against `main`)
+# Examine: Retries with backoff and a token bucket (PR `korya-retry-backoff` → `main`)
 
-Reviewed commit `fffd8e2b6a43792b6b84b4db62a5d86d90df99cd`. Round 1, full mode. I chose full because the changed `send` carries the password reset mail. Nothing was posted.
+Reviewed commit `46ce891`, first round, full mode. The default would be quick for eight files. I chose full because the change alters how the password reset page behaves, and that page is part of authentication.
 
 ## Headline
 
-Merge with fixes, but step back first on plan assumption A2, "Every send runs in a background job". It is false. The password reset sends its mail inside an HTTP request that the server kills after 10 seconds (H1).
+Merge with fixes, but step back on one assumption first. The plan says that every send runs in a background job (A2). The password reset page sends inside a web request that is killed after 10 seconds, and the new waits can pass that limit (H1). H1 carries a proposal: let the caller state how long it can wait.
 
 ## Approach fit
 
-The change matches the obvious approach, which is backoff on 429 and 5xx, support for `Retry-After`, and a token bucket per tenant. My sketch also had a limit on the total wait, set by the caller. I searched the plan, issue 40, and the history for a reason to leave that out. The only reason is A2.
+The change matches the obvious approach: retry on status codes inside the sender, with exponential backoff and `Retry-After`. It lacks the one element my sketch had in addition, a limit on the total wait. No constraint in #40, the plan, or the history explains that absence.
 
 ## Foundations
 
-The pass ran because H1 is High. One assumption fails, and the fix fits inside the current design.
+H1 started this pass, because a High finding survived verification. One assumption of the plan is false, and one decision rests on it.
 
-- **Problem.** Issue 40 asks slice 1 for retries on status codes and a token bucket per tenant. The retries work for the digest job. For the password reset they make a flaky gateway worse than before (H1).
-- **Requirements.** Neither the issue nor the plan says how long a caller may wait. That is the gap behind H1.
-- **A1, `Retry-After` arrives in seconds.** Not checked. The staging logs are not in the repository. M4 covers the case where it does not hold.
-- **A2, every send runs in a background job.** False. The plan checked `jobs/digest.py` and missed `backoffice/reset.py:13`, which was already on `main`.
-- **A3, one process serves a tenant.** Doubtful for the same reason. The reset runs in the web server and the digest runs in the job runner. No failure follows today, because neither one calls the limiter (M2).
-- **Other approaches.** A background queue for the reset mail would also remove H1. It belongs to the durable queue of #41 in slice 2. I make no redesign proposal, because a time limit is enough for this slice.
+| Check | Result |
+|---|---|
+| Does the change still solve #40, slice 1? | Yes for jobs. No for the reset page when the gateway asks for a long wait. |
+| Requirements | The code decides silently how long a user of the reset page waits. The PR does not mention that page. |
+| A1. `Retry-After` comes in seconds | Not checked. I have no access to the staging logs. M4 covers the other format. |
+| A2. Every send runs in a background job | **False.** `backoffice/reset.py:10` says "Runs inside the HTTP request". The plan checked only `jobs/digest.py`. |
+| A3. One process serves a tenant | Not checked. No code in the repo calls the limiter, see Q1. |
+| "No caller changes" (plan, Approach summary) | **Does not hold.** The wait, the exceptions, and the returned statuses of `send` all changed. H1, M2, M3, and M4 are the effects on callers. |
+| Sketched approaches, revisited | Backoff in the sender still fits. A queue would also fix H1, but #41 plans it for slice 2 and the pilot does not need it. |
 
-H1 is a hole in the design, not a slip in one line. Any future caller with a deadline meets the same problem until `send` accepts a limit.
+The hole behind H1 is in the design. A smaller retry count in `reset.py` would not close it, because even one retry can wait as long as `Retry-After` asks. The next caller with a deadline would meet the same problem.
 
 ## Issues
 
 ### High (should fix before merge)
 
-#### H1: The password reset can wait past its 10-second request limit
-- **Locator:** `arch: retry waits inside Sender.send, on the path backoffice/reset.py:13 → notify/sender.py:39`
-- **Changed anchor:** `notify/sender.py:39` and `docs/plan.md:10`
-- **What:** `reset_password` calls `send` inside the HTTP request. The web server kills a request that runs longer than 10 seconds (`backoffice/reset.py:5-6`). The new retry loop can sleep longer than that, so the user sees neither "mail sent" nor the error message.
-- **Evidence:** I ran `reset_password` on both commits with a fake clock and 0.12 seconds per post. The table shows when the function returned.
+#### H1: The password reset page can wait past its 10-second limit, because the plan assumes that every send is a background job
+- **Locator:** `arch: the retry wait inside Sender.send`
+- **Changed anchor:** `notify/sender.py:39` and `notify/sender.py:45`. The false assumption is `docs/plan.md:10` (A2).
+- **What:** `reset_password` calls `Sender(client).send(message)` inside the HTTP request (`backoffice/reset.py:13`). The web server kills a request after 10 seconds (`backoffice/reset.py:5-6`). The sender now waits up to 7.5 seconds by its own backoff, and as long as the gateway asks when `Retry-After` is present. `max_delay` does not limit that header.
+- **Evidence:** I ran `reset_password` from both versions with a simulated clock and 120 ms per post. The user of a killed request sees neither "mail sent" nor the error text.
 
-  | Gateway answer | `main` | this PR |
+  | Gateway answers | `main` | This PR |
   |---|---|---|
-  | 503 every time, no header | 3.36 s | 8.10 s |
-  | 503 every time, no header, 0.6 s per post | 4.80 s | 10.50 s |
-  | 503 every time, `Retry-After: 3` | 3.36 s | 12.60 s |
-  | 503 every time, `Retry-After: 8` | 3.36 s | 32.60 s |
-  | 429 once with `Retry-After: 12`, then 200 | 0.12 s | 12.24 s |
+  | 503 each time, `Retry-After: 3` | error page after 3.4 s | needs 12.6 s, killed at 10 s |
+  | 429 once, `Retry-After: 10`, then 200 | "mail sent" after 0.1 s, but the mail is lost | needs 10.2 s, killed before the second post |
+  | 503 each time, no header, 600 ms per post | error page after 4.8 s | needs 10.5 s, killed at 10 s |
 
-  The PR's own p99 latency is 9.8 s, which leaves 0.2 s before the kill.
-- **Verdict:** CONFIRMED. The call path and the waits are proven by the runs. The 10-second kill comes from the comment and constant in `backoffice/reset.py`, and I could not observe the web server itself.
-- **Why High:** The failure happens exactly when the gateway is flaky, which is the case this PR targets. On `main` the user got a clear error within a few seconds. Now the request dies and holds a web worker until then.
-- **Fix:** Give `Sender` an optional limit on the total time of one `send`, posts included. Raise `DeliveryError` when the next wait would pass it. Set it well below `REQUEST_TIMEOUT_SECONDS` in `reset.py`, and leave it unset in the digest job. Lower `retries` alone is not enough, because one `Retry-After` can exceed the limit. Correct A2 in the plan, and add a test that runs `reset_password` against a gateway that keeps answering 503. I tried this fix in a copy with a 5-second limit. Every numeric case above then returned the error message within 4 seconds.
-- **Cites:** `docs/plan.md` § Assumptions validated (A2), `backoffice/reset.py:5-6`
+  The PR's own numbers agree. It reports a p99 latency of 9.8 s and a worst-case wait of 31 s.
+- **Verdict:** CONFIRMED. One 429 with `Retry-After: 10` is enough. The 10-second kill itself is documented in `reset.py` and not enforced by code in this repo.
+- **Why High:** A user who cannot log in gets a dead page and does not know whether to try again. This happens under a flaky gateway, the case this PR is for. It needs no outage, so #47 does not cover it.
+- **Fix:** Give the sender a limit on the total wait, and set it in `reset.py`. Correct A2 in the plan. Add a test that runs `reset_password` against a 429 with a long `Retry-After` and checks that it returns within the limit.
+- **Cites:** `backoffice/reset.py:5-6` (request limit). `docs/plan.md` § Assumptions validated, A2.
+- **Proposal:** (proposed, the owner decides) The caller states how long it can wait, for example `Sender(client, budget=5.0)`. Before each wait, the sender adds the next delay to the time already spent. If the sum passes the budget, it raises `DeliveryError` at once. The reset page sets a budget, and the digest job sets none and keeps the full backoff.
+- **Removes:** H1. I ran this design in a scratch copy, and every reset case above returned the error page within 4 seconds. It does not remove M2, M3, or M4.
+- **Costs:** One optional parameter and a clock in `Sender`, one changed line in `reset.py`, two tests, and a corrected plan. Some resets that a long wait would have delivered now show the error, and the user must try again. A post that hangs can still pass the limit until #44 adds timeouts.
+- **Options:**
+  - Change the design in this PR.
+  - Split it off: merge the limiter now and the retry change after the budget exists.
+  - Keep the design and write down that the reset page can be killed during the pilot.
+- **Recommendation:** Change the design in this PR. This is slice 1 for an internal pilot, so a queue would be too much. The budget is small, and without it the slice makes the reset page worse under the failures it targets.
 
 ### Medium (fix now or as a follow-up)
 
-#### M1: One throttled tenant now stops the nightly digest for all later tenants
-- **Locator:** `flow: jobs/digest.py:9 → notify/sender.py:40`
-- **Changed anchor:** `notify/sender.py:4` (429 joins the retryable set)
-- **What:** `send` used to return a 429 response, and the digest loop went on. Now `send` raises `DeliveryError` after five 429 answers. The loop does not catch it, so the job ends there.
-- **Evidence:** I ran the digest for five tenants, with 429 on every post for the second one. On `main` the job posted to all five. On this branch it posted to `t1` and `t2`, then raised `DeliveryError: delivery failed with status 429`.
-- **Verdict:** CONFIRMED. The same abort already existed on `main` for 503, so this PR widens it to 429.
-- **Why Medium:** Tenants miss a digest because of another tenant's throttling. It needs five 429 answers in a row for one message.
-- **Fix:** Catch `DeliveryError` per tenant in `send_digests`, record the failure, and continue. Add a test with one failing tenant. The plan's sentence "no caller changes" then needs a correction.
+#### M1: The benchmark table does not describe the settings that this PR ships
+- **Locator:** `docs/BENCHMARKS.md:12`
+- **What:** The table and the PR description give a worst-case wait of 31 s. The shipped defaults wait 7.5 s without a `Retry-After` header, and have no upper limit with one.
+- **Evidence:** `retries=5` makes five posts and four waits: 0.5 + 1 + 2 + 4 = 7.5. The PR's own test asserts this sum (`tests/test_sender.py:21-22`). A base of 1 second with five waits gives 1 + 2 + 4 + 8 + 16 = 31. The load test may have run with those settings.
+- **Verdict:** CONFIRMED for the mismatch. The reason for it is my inference.
+- **Why Medium:** The 99.1% delivery success is the main argument for the merge. If other settings produced it, nobody has measured this code.
+- **Fix:** State the settings of the measured run. If they differ from the defaults, run the load test again or change the defaults. Say "five attempts" instead of "retries five times".
 
-#### M2: No send in this repository goes through the limiter
-- **Locator:** `notify/ratelimit.py:18`
-- **What:** Only the tests call `TokenBucketLimiter.allow`. `Sender.send`, the password reset, and the digest job never use it. The PR says bursting tenants are now throttled after 20 sends, and nothing here does that.
-- **Evidence:** `git grep` finds `allow(` only in `notify/ratelimit.py` and `tests/test_ratelimit.py`. The same was true of `FixedWindowLimiter` on `main`.
-- **Verdict:** PLAUSIBLE. The missing call is confirmed. A caller outside this repository may exist, since the staging test saw throttling.
-- **Why Medium:** Without an outside caller, the 429 half of the problem is not solved. With one, that caller fails on import, because `FixedWindowLimiter` is gone without an alias.
-- **Fix:** Name the call site in the description, and link the change that moves it to the new class. If there is none, call `allow` before each post. Also correct `docs/BENCHMARKS.md:16`. It says tenants "drain at one per second", but `allow` returns `False` and queues nothing.
+#### M2: One tenant that keeps getting 429 now stops the digest for every later tenant
+- **Locator:** `flow: notify/sender.py:40 → jobs/digest.py:9`
+- **Changed anchor:** `notify/sender.py:34` (`jobs/digest.py` is unchanged)
+- **What:** Previously a 429 returned to the caller, and the digest loop went on. Now a 429 that survives five attempts raises `DeliveryError`. `send_digests` does not catch it, so the loop ends.
+- **Evidence:** I ran five tenants, where the second always gets 429. On `main` the job attempted all five and finished. On this branch it attempted `t1` and `t2`, then stopped with `DeliveryError: delivery failed with status 429`. A 503 that persists already stopped the job on `main`.
+- **Verdict:** CONFIRMED.
+- **Why Medium:** The remaining tenants get no digest that night. The trigger needs a 429 that outlasts all five attempts, which the backoff makes less likely.
+- **Fix:** Catch `DeliveryError` per tenant in `send_digests`, continue, and report the failed tenants at the end. Add a test with one failing tenant in the middle of the list.
+- **Cites:** `docs/plan.md` § Approach summary ("so no caller changes")
 
-#### M3: A 5xx outside the list now counts as delivered
+#### M3: A 5xx status outside the new list now counts as delivered
 - **Locator:** `notify/sender.py:34`
-- **What:** The old code treated every status of 500 or above as a failure. The new set holds only 500, 502, 503, and 504. Any other 5xx returns to the caller without a retry or an error, and the password reset then shows "mail sent".
-- **Evidence:** I ran `reset_password` with 501, 505, 507, 520, 522, 524, and 529. On `main` each one gave the error message. On this branch each one gave `'mail sent'` after a single post.
-- **Verdict:** CONFIRMED. Nothing in the repository says which 5xx codes the gateway or a proxy in front of it sends.
-- **Why Medium:** The message is lost and the user is told it was sent. The trigger is a less common status code. The description does not mention this change.
-- **Fix:** Retry on 429 and on every status of 500 or above. If a code should not be retried, raise `DeliveryError` at once instead of returning. Add a test with 520. A 400 also shows "mail sent", on both commits. Raising for every status of 400 or above would close that too.
+- **What:** Previously every status of 500 or above was retried and then raised. Now only 500, 502, 503, and 504 are. Any other 5xx returns to the caller like a success, and both callers ignore the returned response.
+- **Evidence:** With a gateway that always answers 501, 505, 520, or 529, `reset_password` on `main` returned "error: could not send the mail, try again". On this branch it returned "mail sent" after one post. No test covers a 5xx outside the list.
+- **Verdict:** CONFIRMED. I do not know which of these statuses the gateway sends.
+- **Why Medium:** The mail is lost and the page says that it was sent. The statuses are uncommon.
+- **Fix:** Use `status == 429 or status >= 500` as the retry condition. This keeps the old guarantee and removes the list. Add a test with status 520.
 
-#### M4: `Retry-After` is used with no upper limit and no check of its format
+#### M4: A `Retry-After` value that is not a plain number escapes as `ValueError`
 - **Locator:** `notify/sender.py:45`
-- **What:** `_delay` returns `float(retry_after)` as it is. `max_delay` does not apply to it. A value that is not a number raises `ValueError`, which no caller catches.
-- **Evidence:** With `Retry-After: 3600` on every answer, one `send` slept for 14,400 seconds. With an HTTP date it raised `ValueError: could not convert string to float: 'Wed, 30 Dec 2026 23:59:59 GMT'`. RFC 9110 § 10.2.3 allows both forms.
-- **Verdict:** PLAUSIBLE. The code behaves this way in the runs. The trigger depends on what the gateway sends, and A1 reports only seconds in staging.
-- **Why Medium:** One header can hold the digest job for hours, and the digest will have no time limit after H1 is fixed. It also breaks the 31-second worst case in the description.
-- **Fix:** Raise `DeliveryError` when the header asks for more than a set maximum. Do not retry earlier than the gateway asked. Fall back to the computed backoff when the value is not a non-negative number. Test both cases.
+- **What:** `float(retry_after)` fails on an HTTP date, which RFC 9110 § 10.2.3 allows. A negative number fails later in `time.sleep`. Callers catch only `DeliveryError`.
+- **Evidence:** A 503 with an HTTP date, followed by a 200, gave "mail sent" on `main`. On this branch `reset_password` stopped with `ValueError: could not convert string to float`. The digest loop has no handler either.
+- **Verdict:** PLAUSIBLE. The failure is confirmed. The trigger needs a gateway or a proxy that sends a date, and A1 says that staging sends seconds.
+- **Why Medium:** A header that the sender does not control turns a retryable answer into an unhandled error.
+- **Fix:** When the value is not a finite number of zero or more, use the computed backoff. Add a test for a date and for a negative number.
+- **Cites:** `docs/plan.md` § Assumptions validated, A1
+
+### Low (defer)
+- **L1** [`notify/sender.py:17`] The docstring says that `Retry-After` applies on 429 or 503, but the code applies it on every retryable status.
+- **L2** [`notify/sender.py:20`] The `delay` argument of `Sender` is gone and the third positional argument now means `base`, but the PR announces only the removal of `FixedWindowLimiter`.
 
 ## Questions
 
-- **Q1** [docs/BENCHMARKS.md:12] Which settings produced the new column? The default waits add up to 7.5 seconds, as `tests/test_sender.py:22` asserts. The table says 31 seconds. That is the sum of 1, 2, 4, 8, and 16, which needs `base=1.0` and six attempts. If the run used other settings, the 99.1% does not describe the defaults in this PR.
+- **Q1** [`notify/ratelimit.py:18`] Which code calls `allow`? Nothing in this repo does, on `main` or on this branch, and both callers of `Sender` bypass the limiter. If the caller lives elsewhere, what happens to a refused send? Do the web server and the job runner each keep their own bucket?
+- **Q2** [`notify/ratelimit.py:12`] Is the lower sustained cap intended? The PR argues only against bursts. In a simulated hour, a tenant that sends a steady 80 per minute has 25% of its sends refused. The old limit of 100 per minute allowed all of them.
+- **Q3** [`notify/sender.py:43`] Does the gateway client return headers that ignore case? With a plain dictionary, a lowercase `retry-after` is missed without an error.
 
 ## Suggestions
 
-#### S1: Leave out `jitter` and `rand` until something uses them
+#### S1: Raise `DeliveryError` for every answer that is not a delivery
+- **Locator:** `notify/sender.py:34-35`
+- **What:** `send` returns a 400 to callers that never look at the response, so the reset page says "mail sent". `main` does the same.
+- **Why it would be better:** A caller could then trust that a normal return means delivered. This also closes M3 for good. `test_4xx_other_than_429_is_not_retried` would have to expect the exception.
+
+#### S2: Turn jitter on, or remove it
 - **Locator:** `notify/sender.py:20-21`
-- **What:** `jitter` defaults to 0.0, no caller sets it, and no test covers it.
-- **Why it would be better:** `Sender` loses two parameters that have no effect today. I checked this against A3 and issue 40. The pilot has a single worker, so retries from many workers cannot line up yet. Slice 2 can add jitter with a real value.
-
-## Gaps
-
-- The description names the removal of `FixedWindowLimiter`. It does not say that the `delay` argument of `Sender` is gone too. No caller in this repository passes it.
-- No test checks that a bucket stays at `burst` after a long idle time. The code does this correctly.
+- **What:** `jitter` defaults to 0.0 and no caller sets it, so `jitter` and `rand` have no effect. I checked #40 and the plan, and neither asks for jitter.
+- **Why it would be better:** Without jitter, clients that fail together retry together. That matters little with one pilot worker. If it is meant for slice 2, add it there.
 
 ## Known limitations
 
-- **Transport errors and timeouts are not retried (#44).** The PR and issue 40 leave them to slice 2. A post that hangs can still pass the 10-second limit after H1 is fixed.
-- **The limiter state lives in one process and is lost on restart (#41).** Issue 40 accepts this for the pilot.
-- **There is no behaviour for a gateway outage (#47).** Issue 40 says slice 1 does not have to survive one.
+- Transport errors and timeouts are not retried. This is acceptable because #44 plans them for slice 2 and the PR says so.
+- Limiter state is lost on a restart and is not shared between processes. #41 covers it, and #40 says that slice 1 need not survive a restart.
+- A long gateway outage still loses messages after the last attempt. #47 covers it, and #40 excludes it from the pilot.
 
 ## What was done well
 
-- [notify/sender.py:37] The loop no longer sleeps after the last attempt. On `main` that added a second of waiting before every error.
-- [notify/sender.py:4] A 429 is now a failure that gets a retry. On `main` it returned as if the mail was delivered.
-- [notify/ratelimit.py:20-25] The bucket refills from elapsed time and needs no timer. The injected clock keeps the tests fast and exact.
-- [docs/plan.md:7-11] The plan writes its assumptions down with the check behind each one. That made A2 quick to test.
+- [`notify/sender.py:37-38`] The sender no longer sleeps after the last attempt. The old code waited one more second before it raised.
+- [`notify/ratelimit.py:19-26`] The bucket refills from elapsed time and takes an injected clock. The limiter tests need no real waiting.
+- [`docs/BENCHMARKS.md:15-16`] The document names the cost to tenants that burst, and says that three staging tenants met it.
+- [`docs/plan.md:7-11`] The plan writes its assumptions down one by one. That made A2 quick to check.
 
 ## Verified
 
-- **The problem exists on `main`.** The old loop made three posts one second apart and did not retry 429. The old window allowed 100 sends in the first second.
-- **Tests.** All 7 unit tests pass on the reviewed commit. CI results were not available.
-- **Backoff.** The default waits are 0.5, 1, 2, and 4 seconds. `Retry-After` in seconds replaces them, as described.
-- **Top three production risks.** They are a reset past its request limit (H1), a digest that stops early (M1), and lost mail reported as sent (M3). No test covers any of them.
-- **Occam pass.** S1 is the only result. The token bucket fits the burst problem and adds no dependency.
-- **Security, privacy, and dependencies.** The diff adds no endpoint, secret, personal data field, or package.
-- **Reversibility.** The change stores no data, so a revert restores the old behaviour.
-- **Gap sweep.** A second pass over the removed lines gave the two entries under Gaps and no new Issue.
+- **The problem exists on `main`.** The old sender returned a 429 without a retry, and the old limiter allowed 100 sends in the first second.
+- **The described failure now works in a job.** A 503 or a 429 followed by a 200 is delivered, and `Retry-After: 3` waits 3 seconds.
+- **The token bucket is correct.** It allowed 3,600 of 3,600 sends at a steady 60 per minute. Tenants have separate buckets.
+- **The tests pass.** All 7 unit tests pass on this branch. The repo has no CI configuration.
+- **The top three production risks have no test.** They are a caller with a deadline (H1), a changed outcome at the callers (M2, M3), and an unusual `Retry-After` (M4). No test imports `backoffice` or `jobs`.
+- **The Occam pass found only S2.** The retry loop and the bucket are as small as the slice needs.
+- **The gap sweep added L2 and Q3.**
 
 ## Not reviewed
 
-- **Independent verification.** No subagent was allowed. I checked each candidate myself in a separate pass, so all verdicts come from a single context.
-- **Host review.** `--no-host-reviewers` skipped it.
-- **Architecture and convention rules.** The repository has no `AGENTS.md`, `CLAUDE.md`, or guideline file to check against.
-- **The HTTP client.** It is not in the repository. `send` now reads `headers` on the client's response, and I could not check that every client provides it.
-- **The benchmark.** The load test and its raw results are not in the repository, so its numbers are the PR's claims.
-- **Repository state.** The checkout is unchanged, and my experiment copies are deleted. I ran the unit tests of my patched copy from inside that copy, although this run told me to use only the repository directory.
+- **Independent verdicts.** This run allowed no subagents. I verified each finding myself in a separate pass, so verification was single-context.
+- **Host reviewers.** `--no-host-reviewers` was given.
+- **Staging evidence.** I could not see the load test or the staging logs. The delivery, latency, and 429 numbers are the PR's claims.
+- **The gateway client.** It is not in this repo.
+- **Lint.** I did not run `make lint`, because it writes bytecode files into the repo.
+- **Axes with nothing to check.** The diff adds no dependency, no migration, no personal data, and no new endpoint. A revert is enough to roll it back.
+- **Project rules.** The repo has no agent instruction file and no security, privacy, or testing document. `README.md` and `docs/plan.md` were the only rules to judge against.
+
+## Decisions for you
+
+One decision. It does not stop this review, but it should be settled before the merge.
+
+### D1. Should the password reset page get its own limit on how long it waits for the mail gateway?
+
+**Why it matters.** The reset page sends its mail while the user waits, and the web server kills the request after 10 seconds. With the new retries, one "try again in 10 seconds" answer from the gateway is enough to pass that limit. The user then sees a dead page instead of "mail sent" or an error.
+
+**Options.**
+- **A. Add the limit in this PR.** The page shows its error text after about 5 seconds at most, unless a single post hangs. It costs one optional setting in the sender, one line in the reset page, and two tests. Some mails that a longer wait would have delivered need a second try by the user.
+- **B. Merge the limiter now and the new retries later.** The reset page stays as it is today. The pilot runs without the better delivery rate until the second PR lands.
+- **C. Merge as it is and write the limit down.** Nothing more to build now. Pilot users can meet the dead page whenever the gateway is flaky.
+
+**I recommend A,** because the change is small and it worked in a scratch copy. There the page returned its error within 4 seconds in each of the three failures that now kill the request. A gives up the resets that only a long wait would deliver.
+
+**If you do not answer:** the review stands as "merge with fixes", and the reset page problem stays open as its one High finding.
+
+Next, the author answers the three questions and fixes the High finding before the merge.
